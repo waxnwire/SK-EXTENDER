@@ -1,0 +1,151 @@
+// display.cpp
+/*
+ * ATMEGA128
+ * PORTS
+ * PD0 = LOAD
+ * PD1 = CLK
+ * PE7 = DIN
+*/
+
+#define LOAD 0   // PD0
+#define CLK  1   // PD1
+#define DIN  7   // PE7
+
+#include "segmentDisplay.h"
+#include "MenuItem.h"
+
+// Now create an array of MenuItem structs
+MenuItem menuItems[5];
+int menuSize = sizeof(menuItems) / sizeof(menuItems[0]);
+int currentMenuItem=0;
+
+bool updateMenu=true;
+bool updateValue=true;
+bool menuValue=1; // 0=menu 1=value
+
+byte digits[10]={0b01111110, 0b00110000, 0b01101101, 0b01111001, 0b00110011, 0b01011011, 0b01011111, 0b01110000,0b01111111, 0b01110011};
+
+void setupDisplay();
+void setupMenu();
+void sendCommand(byte reg, byte data);
+void sendByte(byte data);
+
+void initDisplay() {
+
+  setupDisplay();
+
+  sendCommand(0x09, 0x00); // no decode mode
+  sendCommand(0x0A, 0x0F); // max brightness
+  sendCommand(0x0B, 0x03); // scan limit 4 digits
+  sendCommand(0x0C, 0x01); // normal operation
+  sendCommand(0x0F, 0x00); // no test
+  clearDisplay();
+  setupMenu();
+}
+void setupMenu(){
+  for(int i=0;i<menuSize; i++){
+    menuItems[i].id=i;
+    menuItems[i].currentSelection=0;
+    menuItems[i].confirmedSelection=0;
+    menuItems[i].countFromZero=false;
+  }
+  //Sample/Synth Change (0-63)
+  menuItems[0].menuChar=0b01011011; // S
+  menuItems[0].menuSize=64;
+  //Envelope (0-4)
+  menuItems[1].menuChar=0b01001111; // E
+  menuItems[1].menuSize=5;
+  menuItems[1].countFromZero=true;
+  //MIDI IN (0-15)
+  menuItems[2].menuChar=0b00000110; // I
+  menuItems[2].menuSize=16;
+  //MIDI OUT (0-15)
+  menuItems[3].menuChar=0b01111110; // O
+  menuItems[3].menuSize=16;
+  //MIDI THRU
+  menuItems[4].menuChar=0b00001111; // t
+  menuItems[4].menuSize=2;
+}
+void setupDisplay() {
+  // ---- Configure pins as outputs ----
+  DDRD |= (1 << LOAD) | (1 << CLK);  // PD0, PD1 as outputs
+  DDRE |= (1 << DIN);                // PE7 as output
+
+  // ---- Set default pin states ----
+  PORTD |= (1 << LOAD);              // LOAD (CS) idle HIGH
+  PORTD &= ~(1 << CLK);              // CLK idle LOW
+  PORTE &= ~(1 << DIN);              // DIN idle LOW
+
+  // ---- Optional: initialize serial for debugging ----
+  Serial.begin(115200);
+  Serial.println("MAX7219 pins configured (PD0=LOAD, PD1=CLK, PE7=DIN)");
+}
+// Clear all digits
+void clearDisplay() {
+  for (byte i = 1; i <= 4; i++) sendCommand(i, 0x00);
+}
+// Send a 16-bit command to MAX7219
+void sendCommand(byte reg, byte data) {
+  PORTD &= ~(1 << LOAD); // CS low
+  sendByte(reg);
+  sendByte(data);
+  PORTD |= (1 << LOAD);  // CS high to latch
+}
+// Send 1 byte via SPI-like bit-banging
+void sendByte(byte data) {
+  for (byte i = 0; i < 8; i++) {
+    if (data & 0x80) PORTE |= (1 << DIN);
+    else PORTE &= ~(1 << DIN);
+    PORTD |= (1 << CLK);
+    PORTD &= ~(1 << CLK);
+    data <<= 1;
+  }
+}
+void printMenu(){
+  sendCommand(4,menuItems[currentMenuItem].menuChar);
+  //sendCommand(4,0x6D);//C
+  sendCommand(3,0b00000001); // a dash
+
+}
+void printValue(){
+  //print ones digit
+  int value = menuItems[currentMenuItem].currentSelection;
+  int ones = value %10;
+  int tens = value/10;
+  sendCommand(2,digits[tens]);
+  sendCommand(1,digits[ones]);
+}
+
+bool menuChanged(){
+  return updateMenu;
+}
+bool valueChanged(){
+  return updateValue;
+}
+
+void setMenuChanged(bool v){
+  updateMenu = v;
+}
+void setValueChanged(bool v){
+  updateValue=v;
+}
+
+void receiveEncoderChange(int encoderStep){
+  if(menuValue=1){
+    menuItems[currentMenuItem].currentSelection = menuItems[currentMenuItem].currentSelection+encoderStep;
+
+    if(menuItems[currentMenuItem].currentSelection >= menuItems[currentMenuItem].menuSize){
+      menuItems[currentMenuItem].currentSelection=0;
+    }else if(menuItems[currentMenuItem].currentSelection <= 0){
+      menuItems[currentMenuItem].currentSelection=menuItems[currentMenuItem].menuSize-1;
+    }
+    Serial.print("current value: ");
+    Serial.println(menuItems[currentMenuItem].currentSelection);
+    updateValue=true;
+  }if(menuValue=0){
+    currentMenuItem++;
+    updateMenu=true;
+  }
+}
+
+void receiveEncoderRelease(bool encoderPressed){}
