@@ -1,6 +1,6 @@
 {
   "board": {
-    "active_layer": 1,
+    "active_layer": 5,
     "active_layer_preset": "",
     "auto_track_width": false,
     "hidden_netclasses": [],
@@ -48,7 +48,7 @@
       "drc_warnings",
       "shapes"
     ],
-    "visible_layers": "00000000_00000000_07fffff0_8200aaff",
+    "visible_layers": "00000000_00000000_07fffff0_8200aaaf",
     "zone_display_mode": 0
   },
   "git": {
@@ -57,7 +57,7 @@
     "ssh_key": ""
   },
   "meta": {
-    "filename": "Sk1 Mem+Env 2.kicad_prl",
+    "filename": "CasioSK5_8_RAM.kicad_prl",
     "version": 5
   },
   "net_inspector_panel": {
@@ -101,7 +101,7 @@
       103,
       103,
       103,
-      0
+      10
     ],
     "custom_group_rules": [],
     "expanded_rows": [],

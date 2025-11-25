@@ -7823,7 +7823,7 @@
 		)
 		(uuid "155b8727-a3cd-4b14-b478-d54343bbb10c")
 	)
-	(label "A12_RAM"
+	(label "A13_RAM"
 		(at 27.94 135.89 0)
 		(effects
 			(font
@@ -7853,7 +7853,7 @@
 		)
 		(uuid "1d254832-5751-4d6c-866b-dc8a306c1092")
 	)
-	(label "A13_RAM"
+	(label "A12_RAM"
 		(at 254 60.96 180)
 		(effects
 			(font
@@ -8383,7 +8383,7 @@
 		)
 		(uuid "7f667871-b3ee-4b64-9d56-ae0a04c572fb")
 	)
-	(label "A13_RAM"
+	(label "A12_RAM"
 		(at 34.29 55.88 180)
 		(effects
 			(font
@@ -8783,7 +8783,7 @@
 		)
 		(uuid "c33ee276-bdb3-4d95-966f-2c62506e3b24")
 	)
-	(label "A12_RAM"
+	(label "A13_RAM"
 		(at 198.12 106.68 180)
 		(effects
 			(font
