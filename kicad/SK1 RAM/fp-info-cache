@@ -1,4 +1,4 @@
-46602123940351909
+46703561272926162
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -7035,6 +7035,13 @@ three-pin M8
 5
 4
 Connector_Audio
+HOOYA PJ-358 (Vertical 3.5mm THT socket)
+
+
+0
+5
+5
+Connector_Audio
 Jack_3.5mm_CUI_SJ-3523-SMT_Horizontal
 3.5 mm, Stereo, Right Angle, Surface Mount (SMT), Audio Jack Connector (https://www.cui.com/product/resource/sj-352x-smt-series.pdf)
 3.5mm audio cui horizontal jack stereo
@@ -8511,6 +8518,13 @@ Plug_3.5mm_CUI_SP-3541
 0
 4
 4
+Connector_Audio
+Untitled
+
+
+0
+0
+0
 Connector_BarrelJack
 BarrelJack_CLIFF_FC681465S_SMT_Horizontal
 Surface-mount DC Barrel Jack, https://www.cliffuk.co.uk/products/dcconnectors/FC681465S.pdf
@@ -185142,3 +185156,402 @@ Varistor VF
 0
 2
 2
+footprints
+6N137
+8-lead though-hole mounted DIP package, row spacing 8.89 mm (350 mils), SMDSocket, LongPads
+THT DIP DIL PDIP 2.54mm 8.89mm 350mil SMDSocket LongPads
+0
+8
+8
+footprints
+ASF
+<b>CRYSTAL CLOCK OSCILLATORS</b><p>{return}5.0 Vdc or 3.3 Vdc - LOW PROFILE ULTRA MINIATURE CERAMIC SURFACE MOUNT<br>{return}Source: http://www.abracon.com/Oscillators/asf1-L-L1.pdf
+
+0
+4
+4
+footprints
+C0603
+<b>CAPACITOR</b>
+
+0
+2
+2
+footprints
+C0805
+<b>CAPACITOR</b><p>
+
+0
+2
+2
+footprints
+C1206
+<b>CAPACITOR</b>
+
+0
+2
+2
+footprints
+CHIPLED_0603_NOOUTLINE
+
+
+0
+2
+2
+footprints
+CON16_SMT-RA_FCC-FPC2
+
+1-84952-6 
+0
+18
+18
+footprints
+CON24_SMT-RA_FCC-FPC2
+
+2-84952-4 
+0
+26
+26
+footprints
+Choc_MX_combo
+
+
+0
+4
+2
+footprints
+EG1390B
+
+
+0
+8
+8
+footprints
+F-FPC1M20P-B310
+52271-2079
+Connector
+0
+22
+20
+footprints
+ISP-ROW
+
+
+0
+6
+6
+footprints
+Jack_3.5mm Schurter 4832.2330
+
+
+0
+4
+4
+footprints
+Jack_3.5mm_Hidden Socket
+https://www.reichelt.de/index.html?ACTION=7&LA=3&OPEN=0&INDEX=0&FILENAME=C160%252FKB3SPRS.pdf
+jack stereo TRS
+0
+5
+5
+footprints
+Jack_6.35mm_Neutrik_NRJ6HF_Horizontal
+Slim Jacks, 6.35mm (1/4in) stereo jack, switched, fully threaded nose, https://www.neutrik.com/en/product/nrj6hf
+neutrik jack slim
+0
+6
+6
+footprints
+L0805
+<B>INDUCTOR</B> - 0805
+
+0
+2
+2
+footprints
+LUOYANG-DISHANG_PJ-320B
+
+
+0
+3
+3
+footprints
+Molex_KK-254_1x02_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+2
+2
+footprints
+Molex_KK-254_1x03_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+3
+3
+footprints
+Molex_KK-254_1x04_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+4
+4
+footprints
+Molex_KK-254_1x05_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+5
+5
+footprints
+Molex_KK-254_1x06_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+6
+6
+footprints
+Molex_KK-254_1x08_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+8
+8
+footprints
+Molex_KK-254_1x09_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+9
+9
+footprints
+Molex_KK-254_1x10_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+10
+10
+footprints
+Molex_KK-254_1x12_P2.54mm_Horizontal
+Molex KK-254 Interconnect System, old/engineering part number: AE-6410-02A example for new part number: 22-27-2021, 2 Pins (http://www.molex.com/pdm_docs/sd/022272021_sd.pdf), generated with kicad-footprint-generator
+connector Molex KK-254 side entry
+0
+12
+12
+footprints
+Mom_pushButton_6mm_Square
+
+
+0
+2
+2
+footprints
+OLED SSD1306_64x32
+
+
+0
+4
+4
+footprints
+OLED-ALEPH
+
+
+0
+20
+20
+footprints
+PEC11RN
+
+
+0
+5
+3
+footprints
+PJ-341_Vertical 3.5mm audio
+
+
+0
+4
+4
+footprints
+PVA1
+
+
+0
+4
+4
+footprints
+R0603
+<b>RESISTOR</b>
+
+0
+2
+2
+footprints
+RASPI_BOARD_B+_EDGES_3DRILL
+Raspberry Pi board model B+, outline is only marked by its edges<br>{return}with 3 drill holes (top left hole is missing to allow routing of power supply lines)
+
+0
+40
+40
+footprints
+Rotary Encoder - RIC1131S15K7TH
+RIC11-31S15K7-TH-2
+Switch
+0
+7
+7
+footprints
+Rotary_Switch_2P4T plastic
+
+
+0
+10
+10
+footprints
+SAMTEC_FSH-115-XX-X-DH-SL
+
+
+0
+32
+32
+footprints
+SAMTEC_T2M-130-01-L-D-RA-WT
+
+
+0
+64
+64
+footprints
+SAMTEC_TMM-115-01-X-D-RA
+
+
+0
+30
+30
+footprints
+SOIC127P599X175-8N
+
+
+0
+8
+8
+footprints
+SOIC127P599X350-8N
+<b>Small-Outline SO-8 Package</b><br>{return}
+
+0
+8
+8
+footprints
+SOP-8-2.54mm (6N137)
+SOP, 8 Pin (http://www.macronix.com/Lists/Datasheet/Attachments/7534/MX25R3235F,%20Wide%20Range,%2032Mb,%20v1.6.pdf#page=79), generated with kicad-footprint-generator ipc_gullwing_generator.py
+SOP SO
+0
+8
+8
+footprints
+SOP-8_3.9x4.9mm_P1.27mm
+SOP, 8 Pin (http://www.macronix.com/Lists/Datasheet/Attachments/7534/MX25R3235F,%20Wide%20Range,%2032Mb,%20v1.6.pdf#page=79), generated with kicad-footprint-generator ipc_gullwing_generator.py
+SOP SO
+0
+8
+8
+footprints
+SOP65P780X200-24N
+<b>DB (R-PDSO-G)</b><br>{return}
+
+0
+24
+24
+footprints
+SOP250P600X400-6N
+<b>EG1390</b><br>{return}
+
+0
+6
+6
+footprints
+SOT95P280X100-5N
+
+
+0
+5
+5
+footprints
+SSOP-8_3.9x5.05mm_P1.27mm
+SSOP, 8 Pin (http://www.fujitsu.com/downloads/MICRO/fsa/pdf/products/memory/fram/MB85RS16-DS501-00014-6v0-E.pdf), generated with kicad-footprint-generator ipc_gullwing_generator.py
+SSOP SO
+0
+8
+8
+footprints
+SSOP5
+
+
+0
+5
+5
+footprints
+SSOP6
+
+
+0
+6
+6
+footprints
+STX31203BM
+STX-3120-3BM
+Connector
+0
+6
+6
+footprints
+SW_SR2612F-0112-21R0B-D8-N
+
+
+0
+13
+13
+footprints
+TP12R
+<b>TEST PAD</b>
+
+0
+1
+1
+footprints
+TSSOP24
+<b>Thin Shrink Small Outline Plastic 24</b><p>{return}MAX3223-MAX3243.pdf
+
+0
+24
+24
+footprints
+mouse-bite-1mm-slot
+
+
+0
+0
+0
+footprints
+mouse-bite-2.54mm-slot
+
+
+0
+0
+0
+footprints
+mouse-bite-2mm-slot
+
+
+0
+0
+0
+footprints
+mouse-bite-3mm-slot
+
+
+0
+0
+0
