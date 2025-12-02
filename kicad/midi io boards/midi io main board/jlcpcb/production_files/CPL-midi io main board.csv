@@ -17,6 +17,19 @@ D2,LED,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,69.5,-114.0,90.0,top
 D3,1N4148,D_SOD-123,64.7,-113.3,-90.0,top
 D4,LED,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,71.786,-114.0,90.0,top
 D7,PW_LED,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,83.3628,-116.5008,-90.0,top
+H1,MountingHole,MountingHole_2.5mm,93.6752,-109.2454,0.0,top
+H2,MountingHole,MountingHole_2.5mm,29.8,-108.7,0.0,top
+H3,MountingHole,MountingHole_2.5mm,62.9,-154.0,0.0,top
+H4,MountingHole,MountingHole_2.5mm,29.8,-142.5,0.0,top
+J1,to_RAM(24),TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal,34.1842,-126.492,90.0,bottom
+J11,MIDI_IN,LUOYANG-DISHANG_PJ-320B,68.8,-92.275,270.0,bottom
+J17,to_DisplayBoard,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,54.61,-140.4916,0.0,bottom
+J18,MIDI IO pins 2,PinSocket_1x05_P2.54mm_Vertical,76.6318,-108.458,90.0,top
+J2,Programming,PinHeader_2x04_P2.54mm_Vertical,56.6,-109.695,270.0,bottom
+J5,to_CASIO(24),TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal,92.2494,-128.9242,270.0,bottom
+J7,MIDI IO pins 1,PinSocket_1x05_P2.54mm_Vertical,76.5556,-99.9998,90.0,top
+J9,MIDI_OUT,LUOYANG-DISHANG_PJ-320B,85.9028,-92.275,270.0,bottom
+JP1,SolderJumper_3_Open,SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm,41.6192,-119.2022,90.0,bottom
 R10,1k,R_0402_1005Metric,32.6684,-130.3234,0.0,top
 R11,1k,R_0402_1005Metric,42.4,-133.9,90.0,top
 R12,100k,R_0402_1005Metric,32.2084,-135.0478,90.0,top
@@ -34,6 +47,7 @@ R6,39K,R_0402_1005Metric,52.0954,-126.619,180.0,top
 R7,4.7k,R_0402_1005Metric,43.5396,-142.111,-90.0,top
 R8,4.7k,R_0402_1005Metric,43.565,-139.8758,-90.0,top
 R9,100k,R_0402_1005Metric,32.2084,-132.3808,90.0,top
+REF**,MouseBite-Slot_2.0x4.5mm_inset_D0.5mm_P0.85mm_5h_Trace,MouseBite-Slot_2.0x4.5mm_inset_D0.5mm_P0.85mm_5h_Trace,76.7742,-103.5,0.0,top
 RN1,10k,R_Array_Concave_4x0603,73.6092,-143.2814,-90.0,top
 RN2,10k,R_Array_Concave_4x0603,69.5706,-143.2814,-90.0,top
 RN3,10k,R_Array_Concave_4x0603,94.742,-120.65,0.0,top
@@ -43,7 +57,10 @@ RN6,10k,R_Array_Concave_4x0603,78.4544,-143.2814,-90.0,top
 SW1,SW_Push,SW_PUSH_5.1mm JLCPCB,57.092822,-127.811,180.0,top
 U1,ATmega128A-A,TQFP-64_14x14mm_P0.8mm,73.392822,-131.286,-90.0,top
 U10,MC74AC4040,SOIC-16_3.9x9.9mm_P1.27mm,43.5215,-111.5314,270.0,bottom
+U4,6N137,SOP-8-2.54mm (6N137),71.882,-116.1796,0.0,bottom
+U5,MAX7219,SOP-24_7.5x15.4mm_P1.27mm,54.9148,-127.1657,180.0,bottom
 U6,CD4051B,SOIC-16_3.9x9.9mm_P1.27mm,42.1244,-121.7168,0.0,top
 U7,MCP6002,SOIC-8_3.9x4.9mm_P1.27mm,37.8134,-133.8286,0.0,top
 U8,MCP6002,SOIC-8_3.9x4.9mm_P1.27mm,37.8134,-141.3216,0.0,top
+U9,LTC1799,SOT-23-5_HandSoldering,45.988,-118.2624,0.0,bottom
 Y1,16mHz,Crystal_SMD_3225-4Pin_3.2x2.5mm_HandSoldering,56.492822,-134.186,90.0,top

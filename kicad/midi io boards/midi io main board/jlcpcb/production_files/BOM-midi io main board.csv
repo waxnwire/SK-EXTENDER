@@ -21,19 +21,3 @@ LED,"D2,D4",LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,C2297,2
 MCP6002,"U7,U8",SOIC-8_3.9x4.9mm_P1.27mm,C7377,2
 PW_LED,D7,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,C34499,1
 SW_Push,SW1,SW_PUSH_5.1mm JLCPCB,C318884,1
-MountingHole,H1,MountingHole_2.5mm,,1
-Programming,J2,PinHeader_2x04_P2.54mm_Vertical,,1
-to_CASIO(24),J5,TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal,,1
-to_RAM(24),J1,TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal,,1
-MountingHole,H4,MountingHole_2.5mm,,1
-MountingHole,H2,MountingHole_2.5mm,,1
-6N137,U4,SOP-8-2.54mm (6N137),,1
-MC74AC4040,U10,SOIC-16_3.9x9.9mm_P1.27mm,,1
-MIDI_IN,J11,LUOYANG-DISHANG_PJ-320B,,1
-MIDI_OUT,J9,LUOYANG-DISHANG_PJ-320B,,1
-MAX7219,U5,SOP-24_7.5x15.4mm_P1.27mm,,1
-to_DisplayBoard,J17,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,,1
-MIDI IO pins 1,J7,PinSocket_1x05_P2.54mm_Vertical,,1
-MIDI IO pins 2,J18,PinSocket_1x05_P2.54mm_Vertical,,1
-LTC1799,U9,SOT-23-5_HandSoldering,,1
-MountingHole,H3,MountingHole_2.5mm,,1
