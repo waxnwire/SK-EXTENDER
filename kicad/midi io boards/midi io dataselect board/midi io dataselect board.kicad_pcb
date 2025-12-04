@@ -1361,7 +1361,7 @@
 		(path "/8584cddf-1521-4020-bedf-8540ea3d6002/1b7273cc-4fa3-4d6c-a861-560309f50615")
 		(sheetname "/daughter board/")
 		(sheetfile "display.kicad_sch")
-		(attr smd exclude_from_pos_files exclude_from_bom)
+		(attr smd)
 		(fp_line
 			(start 16.07 -4.71)
 			(end -16.07 -4.71)

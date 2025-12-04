@@ -297,7 +297,7 @@
 		(path "/5bcf0a4f-6b9f-4ae4-90d7-a99829cb9e14")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_bom)
 		(fp_line
 			(start 1.33 -1.33)
 			(end 1.33 0)
@@ -3070,7 +3070,7 @@
 		(path "/c0b04c47-1586-4327-82b1-6004f7ff64c0")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -6221,7 +6221,7 @@
 		(path "/dd357154-4ea4-47bc-ba2c-99e6930fd4e5")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -7649,7 +7649,7 @@
 		(path "/48bc556c-9862-4009-b554-b312a35334d3")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_bom)
 		(fp_line
 			(start 1.33 -1.33)
 			(end 1.33 0)
@@ -9525,7 +9525,7 @@
 		(path "/77c065b7-68e1-41d5-ad1f-bc36f8a85f89")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -9622,7 +9622,7 @@
 				)
 			)
 		)
-		(attr board_only exclude_from_pos_files exclude_from_bom dnp)
+		(attr board_only exclude_from_bom dnp)
 		(fp_arc
 			(start -3.25 -2)
 			(mid -2.25 -1)
@@ -10577,7 +10577,7 @@
 		(path "/aed6f01c-8813-443a-987e-a8ae7b7c7d6b")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -13556,7 +13556,7 @@
 		(path "/99c61b01-4c89-426b-befc-f262d2cbb8e6")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_bom)
 		(fp_line
 			(start -2.1 3)
 			(end 1.03 3)
@@ -13902,7 +13902,7 @@
 		(path "/5dbffd9b-898c-4196-85a1-1ee3ece1857c")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_bom)
 		(fp_line
 			(start -2.1 3)
 			(end 1.03 3)
@@ -14251,7 +14251,7 @@
 		(path "/48e620c2-d773-4036-ba46-9327f886970d")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(fp_line
 			(start 13.07 -3.6)
 			(end 13.07 -4.71)
@@ -14821,7 +14821,7 @@
 		(path "/7eec2852-a60d-406f-903a-5cbab315e4f3")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(fp_line
 			(start -3.86 -7.81)
 			(end -3.86 -7.52)
@@ -15352,7 +15352,7 @@
 		(path "/62b5b9ce-ace3-4abd-8b38-0a6973d75a74")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(fp_line
 			(start -12.89 0.91)
 			(end -12.065 0.91)
@@ -16173,7 +16173,7 @@
 		(path "/52f4191b-ca55-41b4-815a-3d36fc45edb9/3e09de6b-5b2c-4877-b00a-cf4e2307eed8")
 		(sheetname "/clock/")
 		(sheetfile "power.kicad_sch")
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(fp_line
 			(start 0.1 1.61)
 			(end 0.9 1.61)
@@ -16441,7 +16441,7 @@
 		(path "/1d1dcfc5-a62a-479a-b910-c5ebee1d7995")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole)
 		(fp_line
 			(start -1.38 1.38)
 			(end 0 1.38)
@@ -16785,7 +16785,7 @@
 		(path "/1c391ca7-e610-404c-bdff-cd84da814875")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(fp_line
 			(start 4.079 4.8)
 			(end -4.25 4.8)
@@ -17073,7 +17073,7 @@
 		(sheetname "/clock/")
 		(sheetfile "power.kicad_sch")
 		(zone_connect 1)
-		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
+		(attr exclude_from_bom allow_soldermask_bridges)
 		(fp_rect
 			(start -0.75 0.75)
 			(end 0.75 -0.75)
@@ -17383,7 +17383,7 @@
 		(path "/90fddf74-9787-4804-9e65-25efe3fc742e")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(fp_line
 			(start 12.07 -4.71)
 			(end -12.07 -4.71)
