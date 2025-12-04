@@ -1,6 +1,6 @@
 {
   "board": {
-    "active_layer": 5,
+    "active_layer": 0,
     "active_layer_preset": "",
     "auto_track_width": false,
     "hidden_netclasses": [],
@@ -48,7 +48,7 @@
       "drc_warnings",
       "shapes"
     ],
-    "visible_layers": "00000000_00000000_57fffff5_d755ffff",
+    "visible_layers": "00000000_00000000_57ffffff_fffffdff",
     "zone_display_mode": 0
   },
   "git": {
@@ -94,8 +94,6 @@
       103,
       103,
       74,
-      103,
-      103,
       103,
       10
     ],

@@ -9740,7 +9740,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "AS6C4008-55PCN"
+		(property "Value" "R1LP0408D"
 			(at 54.0894 80.01 0)
 			(effects
 				(font
@@ -9749,7 +9749,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:TSOP-II-32_21.0x10.2mm_P1.27mm"
+		(property "Footprint" "Package_SO:Renesas_SOP-32_11.4x20.75mm_P1.27mm"
 			(at 52.07 105.41 0)
 			(effects
 				(font
@@ -11410,7 +11410,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "AS6C4008-55PCN"
+		(property "Value" "R1LP0408D"
 			(at 151.8794 85.09 0)
 			(effects
 				(font
@@ -11419,7 +11419,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:TSOP-II-32_21.0x10.2mm_P1.27mm"
+		(property "Footprint" "Package_SO:Renesas_SOP-32_11.4x20.75mm_P1.27mm"
 			(at 149.86 110.49 0)
 			(effects
 				(font
