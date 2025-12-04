@@ -8508,16 +8508,6 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 135.89) (xy 177.8 135.89)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "26e66245-b211-4b48-99d2-89c9048e3f42")
-	)
-	(wire
-		(pts
 			(xy 146.05 166.37) (xy 152.4 166.37)
 		)
 		(stroke
@@ -8658,16 +8648,6 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 133.35) (xy 177.8 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "37880f26-c8db-4bda-a462-fe3f480681af")
-	)
-	(wire
-		(pts
 			(xy 110.49 107.95) (xy 121.92 107.95)
 		)
 		(stroke
@@ -8718,16 +8698,6 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 128.27) (xy 177.8 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3f68dd79-8d9e-4bfd-a970-a92d8cfe52ba")
-	)
-	(wire
-		(pts
 			(xy 146.05 173.99) (xy 152.4 173.99)
 		)
 		(stroke
@@ -8745,16 +8715,6 @@
 			(type default)
 		)
 		(uuid "3ff5c1a9-3084-465d-a6e6-411cb5cfa062")
-	)
-	(wire
-		(pts
-			(xy 168.91 130.81) (xy 177.8 130.81)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "400df753-b40f-4785-8a86-e7621c0ddef3")
 	)
 	(wire
 		(pts
@@ -9175,16 +9135,6 @@
 			(type default)
 		)
 		(uuid "74cf063a-9601-4676-92fa-10e9d4ba8203")
-	)
-	(wire
-		(pts
-			(xy 168.91 138.43) (xy 177.8 138.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7540bc0f-7aa3-47a9-b6fb-39728250afec")
 	)
 	(wire
 		(pts
@@ -10396,16 +10346,6 @@
 		)
 		(uuid "fe137a61-dc2e-4d55-bdc6-d64f6223c332")
 	)
-	(label "MID_I_t"
-		(at 168.91 130.81 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "002d6e90-a4b6-4677-9d96-5a2c20d4a408")
-	)
 	(label "DC4"
 		(at 256.54 67.31 0)
 		(effects
@@ -11046,16 +10986,6 @@
 		)
 		(uuid "7c32c148-442c-4388-849f-ab56b06a5d51")
 	)
-	(label "MID_O_t"
-		(at 168.91 138.43 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "7d977529-fb25-421c-a99b-a4e63ef92644")
-	)
 	(label "BAT2-pos"
 		(at 210.82 57.15 0)
 		(effects
@@ -11165,16 +11095,6 @@
 			(justify left bottom)
 		)
 		(uuid "886b5adf-928d-4ca7-abf6-72f51567f8b3")
-	)
-	(label "MID_I_r"
-		(at 168.91 128.27 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8c58a54a-2b0c-4fa9-b5c9-e436da9895fc")
 	)
 	(label "RAM_WE"
 		(at 210.82 44.45 0)
@@ -11476,16 +11396,6 @@
 		)
 		(uuid "c0fa6edd-fd5e-42d5-a068-b8e5e2e0fd75")
 	)
-	(label "MID_O_r"
-		(at 168.91 135.89 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c392b9ec-6c3e-4871-ad47-e303ef1e4642")
-	)
 	(label "DIG_0"
 		(at 93.98 110.49 0)
 		(effects
@@ -11525,16 +11435,6 @@
 			(justify left bottom)
 		)
 		(uuid "caab201d-5778-4937-8da4-919604c085de")
-	)
-	(label "MID_O_s"
-		(at 168.91 133.35 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ce3a40bd-4808-449e-a89a-8218ed504ba7")
 	)
 	(label "MOSI"
 		(at 209.55 106.68 0)
@@ -13076,85 +12976,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:Conn_01x05_Socket")
-		(at 182.88 133.35 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "5bcf0a4f-6b9f-4ae4-90d7-a99829cb9e14")
-		(property "Reference" "J7"
-			(at 184.15 132.0799 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "MIDI IO pins 1"
-			(at 184.15 134.6199 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical"
-			(at 182.88 133.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 182.88 133.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x05, script generated"
-			(at 182.88 133.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "79f52af5-98d6-4fd9-af62-7cd978580b89")
-		)
-		(pin "1"
-			(uuid "871122b4-c0d4-49d6-9078-68b9e7f60fba")
-		)
-		(pin "4"
-			(uuid "10e5fd1d-601d-4ea4-a20b-059e43193ea5")
-		)
-		(pin "5"
-			(uuid "1f347ea9-551d-4a2e-a079-b7200caf8ba7")
-		)
-		(pin "3"
-			(uuid "7ed4029e-6159-40e9-9b23-2eca4db2a0ed")
-		)
-		(instances
-			(project ""
-				(path "/e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
-					(reference "J7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_name "AudioJack3_Ground_1")
 		(lib_id "Connector:AudioJack3_Ground")
 		(at 215.9 151.13 0)
@@ -13291,7 +13112,8 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x24_Socket")
-		(at 248.92 49.53 180)
+		(at 248.92 46.99 0)
+		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13299,7 +13121,7 @@
 		(dnp no)
 		(uuid "62b5b9ce-ace3-4abd-8b38-0a6973d75a74")
 		(property "Reference" "J5"
-			(at 242.316 49.784 0)
+			(at 242.316 46.736 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13308,7 +13130,7 @@
 			)
 		)
 		(property "Value" "to_CASIO(24)"
-			(at 247.65 46.9901 0)
+			(at 247.65 49.5299 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13317,7 +13139,7 @@
 			)
 		)
 		(property "Footprint" "Connector_FFC-FPC:TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal"
-			(at 248.92 49.53 0)
+			(at 248.92 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13326,7 +13148,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 248.92 49.53 0)
+			(at 248.92 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13335,7 +13157,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x24, script generated"
-			(at 248.92 49.53 0)
+			(at 248.92 46.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
