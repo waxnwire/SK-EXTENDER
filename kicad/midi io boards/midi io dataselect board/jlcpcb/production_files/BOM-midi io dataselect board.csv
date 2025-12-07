@@ -1,2 +1,6 @@
 Comment,Designator,Footprint,LCSC,Quantity
-to_CASIO_Select&Data(24),J4,TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1
+to_CASIO_Select&Data(24),J4,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal_invertedPadNumbers,C5163571,1
+to_JA_Keyboard,J15,PinSocket_1x12_P2.54mm_Vertical,,1
+to_JB,J16,PinSocket_1x08_P2.54mm_Vertical,,1
+to_JA_CPU,J14,PinSocket_1x12_P2.54mm_Vertical,,1
+GND,GND,TestPoint_THTPad_D2.5mm_Drill1.2mm,,1

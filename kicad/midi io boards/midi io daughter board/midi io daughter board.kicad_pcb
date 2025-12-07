@@ -963,7 +963,7 @@
 		(path "/8584cddf-1521-4020-bedf-8540ea3d6002/2b8cd22b-41b0-4a3f-b88d-8b74deac8136")
 		(sheetname "/daughter board/")
 		(sheetfile "display.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start -0.3 -1.6)
 			(end 0.3 -1.6)
@@ -1379,7 +1379,7 @@
 		(path "/8584cddf-1521-4020-bedf-8540ea3d6002/edb50791-5dfb-45c9-913d-439065f65c17")
 		(sheetname "/daughter board/")
 		(sheetfile "display.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole exclude_from_pos_files)
 		(fp_line
 			(start -16.05 5.1)
 			(end -16.05 -5.1)
@@ -3078,7 +3078,7 @@
 		(path "/8584cddf-1521-4020-bedf-8540ea3d6002/0754ecca-2300-4cf1-99c9-03b1c65d1d75")
 		(sheetname "/daughter board/")
 		(sheetfile "display.kicad_sch")
-		(attr smd exclude_from_pos_files exclude_from_bom)
+		(attr smd exclude_from_pos_files)
 		(fp_line
 			(start -13.07 -4.71)
 			(end -13.07 -3.6)
@@ -3649,7 +3649,7 @@
 		(path "/8584cddf-1521-4020-bedf-8540ea3d6002/403e50a2-463b-43ab-9558-ddd335407c3b")
 		(sheetname "/daughter board/")
 		(sheetfile "display.kicad_sch")
-		(attr smd exclude_from_pos_files exclude_from_bom)
+		(attr smd exclude_from_pos_files)
 		(fp_line
 			(start 16.07 -4.71)
 			(end -16.07 -4.71)

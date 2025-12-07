@@ -23,9 +23,16 @@ LTC1799,U9,SOT-23-5_HandSoldering,C89118,1
 MAX7219,U5,SOP-24_7.5x15.4mm_P1.27mm,C6705351,1
 MC74AC4040,U10,SOIC-16_3.9x9.9mm_P1.27mm,C903983,1
 MCP6002,"U7,U8",SOIC-8_3.9x4.9mm_P1.27mm,C7377,2
+MIDI_IN,J11,LUOYANG-DISHANG_PJ-320B,C22355831,1
+MIDI_OUT,J9,LUOYANG-DISHANG_PJ-320B,C22355831,1
 PW_LED,D7,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,C34499,1
 Programming,J2,PinHeader_2x04_P2.54mm_Vertical,C5156676,1
+R_Potentiometer_Trim,RV1,Potentiometer_Bourns_3266Y_Vertical,C51934181,1
 SW_Push,SW1,SW_PUSH_5.1mm JLCPCB,C318884,1
 to_CASIO(24),J5,TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1
 to_DisplayBoard,J17,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,C590863,1
-to_RAM(24),J1,TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal,C591113,1
+to_RAM(24),J1,TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal_InvertedPadNumbers,C591113,1
+MountingHole,H1,MountingHole_2.5mm,,1
+MountingHole,H4,MountingHole_2.5mm,,1
+MountingHole,H2,MountingHole_2.5mm,,1
+MountingHole,H3,MountingHole_2.5mm,,1

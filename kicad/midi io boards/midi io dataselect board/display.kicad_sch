@@ -3461,7 +3461,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_FFC-FPC:TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal"
+		(property "Footprint" "Connector_FFC-FPC:TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal_invertedPadNumbers"
 			(at 33.02 161.29 0)
 			(effects
 				(font

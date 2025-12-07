@@ -1,4 +1,8 @@
 Comment,Designator,Footprint,LCSC,Quantity
+CC56-12YWA,U2,CC56-12YWA,C10707,1
+RIC11-31S15K7-TH,RE1,RotaryEncoder_Alps_EC11E_Vertical_H20mm_CircularMountingHoles,C470754,1
+displayBoard_toMB,J3,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,C590863,1
+to_RAM_CircuitBending,J6,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1
 MountingHole,H7,MountingHole_2.5mm,,1
 MountingHole,H3,MountingHole_2.5mm,,1
 MountingHole,H10,MountingHole_2.5mm,,1
