@@ -17,9 +17,9 @@ D2,LED,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,154.769678,-139.686,270.0,b
 D3,1N4148,D_SOD-123,149.969678,-140.386,90.0,bottom
 D4,LED,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,157.055678,-139.686,270.0,bottom
 D7,PW_LED,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,168.632478,-137.1852,90.0,bottom
-J1,to_RAM(24),TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal_InvertedPadNumbers,115.8,-121.5,90.0,top
+J1,to_RAM(24),TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal_InvertedPadNumbers,115.8,-128.586,90.0,top
 J11,MIDI_IN,LUOYANG-DISHANG_PJ-320B,133.0,-161.125,90.0,top
-J17,to_DisplayBoard,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,148.25,-106.38,180.0,top
+J17,to_DisplayBoard,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,147.63,-107.0,180.0,top
 J18,MIDI IO pins 2,PinSocket_1x05_P2.54mm_Vertical,142.0,-149.2,270.0,bottom
 J2,Programming,PinHeader_2x04_P2.54mm_Vertical,170.53,-147.83,-90.0,top
 J3,Cell Batteries,PinHeader_1x04_P2.54mm_Vertical,170.42,-102.49,90.0,top
@@ -50,7 +50,7 @@ RN3,10k,R_Array_Concave_4x0603,181.33,-133.036,180.0,bottom
 RN4,10k,R_Array_Concave_4x0603,181.35,-129.090533,180.0,bottom
 RN5,10k,R_Array_Concave_4x0603,181.35,-120.8,180.0,bottom
 RN6,10k,R_Array_Concave_4x0603,163.724078,-110.4046,90.0,bottom
-RV1,R_Potentiometer_Trim,Potentiometer_Bourns_3266Y_Vertical,125.54,-104.26,0.0,top
+RV1,R_Potentiometer_Trim,Potentiometer_Bourns_3224W_Vertical,125.54,-104.26,0.0,top
 SW1,SW_Push,SW_PUSH_5.1mm JLCPCB,142.3625,-125.875,0.0,bottom
 U1,ATmega128A-A,TQFP-64_14x14mm_P0.8mm,158.6625,-122.4,90.0,bottom
 U10,MC74AC4040,SOIC-16_3.9x9.9mm_P1.27mm,128.791178,-142.1546,90.0,top
