@@ -740,7 +740,7 @@
 		(path "/c0b04c47-1586-4327-82b1-6004f7ff64c0")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -2702,7 +2702,7 @@
 		(path "/77c065b7-68e1-41d5-ad1f-bc36f8a85f89")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -4392,7 +4392,7 @@
 		(path "/aed6f01c-8813-443a-987e-a8ae7b7c7d6b")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -5418,7 +5418,7 @@
 		(path "/dd357154-4ea4-47bc-ba2c-99e6930fd4e5")
 		(sheetname "/")
 		(sheetfile "midi io main board.kicad_sch")
-		(attr exclude_from_pos_files)
+		(attr exclude_from_pos_files exclude_from_bom)
 		(fp_circle
 			(center 0 0)
 			(end 2.5 0)
@@ -18603,7 +18603,7 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "P1"
+	(gr_text "P24"
 		(at 177.63 108.14 0)
 		(layer "F.SilkS")
 		(uuid "0a3ddc67-f9fe-48ae-8f7d-e01de6a2e7ed")
@@ -18750,7 +18750,7 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "P24"
+	(gr_text "P1"
 		(at 177.63 142.16 0)
 		(layer "F.SilkS")
 		(uuid "6d968d62-398e-4f81-a032-64df73328f30")
