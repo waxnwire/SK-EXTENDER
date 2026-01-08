@@ -2,14 +2,14 @@
 /*
  * ATMEGA128
  * PORTS
- * PD0 = LOAD
- * PD1 = CLK
- * PE7 = DIN
+ * PE3 = LOAD
+ * PE2 = CLK
+ * PE4 = DIN
 */
 
-#define LOAD 0   // PD0
-#define CLK  1   // PD1
-#define DIN  7   // PE7
+#define LOAD 3   // PE3
+#define CLK  2   // PE2
+#define DIN  4   // PE4
 
 #include "segmentDisplay.h"
 #include "MenuItem.h"
@@ -41,6 +41,7 @@ void initDisplay() {
   sendCommand(0x0F, 0x00); // no test
   clearDisplay();
   setupMenu();
+  Serial.println("initDisplay");
 }
 void setupMenu(){
   for(int i=0;i<menuSize; i++){
@@ -68,17 +69,17 @@ void setupMenu(){
 }
 void setupDisplay() {
   // ---- Configure pins as outputs ----
-  DDRD |= (1 << LOAD) | (1 << CLK);  // PD0, PD1 as outputs
-  DDRE |= (1 << DIN);                // PE7 as output
+  DDRE |= (1 << LOAD) | (1 << CLK);  // PE0, PE1 as outputs
+  DDRE |= (1 << DIN);                // PE4 as output
 
   // ---- Set default pin states ----
-  PORTD |= (1 << LOAD);              // LOAD (CS) idle HIGH
-  PORTD &= ~(1 << CLK);              // CLK idle LOW
+  PORTE |= (1 << LOAD);              // LOAD (CS) idle HIGH
+  PORTE &= ~(1 << CLK);              // CLK idle LOW
   PORTE &= ~(1 << DIN);              // DIN idle LOW
 
   // ---- Optional: initialize serial for debugging ----
   Serial.begin(115200);
-  Serial.println("MAX7219 pins configured (PD0=LOAD, PD1=CLK, PE7=DIN)");
+  Serial.println("MAX7219 pins configured (LOAD, CLK, DIN)");
 }
 // Clear all digits
 void clearDisplay() {
@@ -86,18 +87,18 @@ void clearDisplay() {
 }
 // Send a 16-bit command to MAX7219
 void sendCommand(byte reg, byte data) {
-  PORTD &= ~(1 << LOAD); // CS low
+  PORTE &= ~(1 << LOAD); // CS low
   sendByte(reg);
   sendByte(data);
-  PORTD |= (1 << LOAD);  // CS high to latch
+  PORTE |= (1 << LOAD);  // CS high to latch
 }
 // Send 1 byte via SPI-like bit-banging
 void sendByte(byte data) {
   for (byte i = 0; i < 8; i++) {
     if (data & 0x80) PORTE |= (1 << DIN);
     else PORTE &= ~(1 << DIN);
-    PORTD |= (1 << CLK);
-    PORTD &= ~(1 << CLK);
+    PORTE |= (1 << CLK);
+    PORTE &= ~(1 << CLK);
     data <<= 1;
   }
 }

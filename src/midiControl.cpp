@@ -3,9 +3,9 @@
  * ATMEGA128
  * PORTS
  * PA0-7 = Data Lines (0-3 CC / 4-7 note) coming from keyboard
- * PB4-7 = Select 8-11
+ * PC0-3 = Select 8-11
  * PF0-7 = Select 0-7
- * PE2-7 = Data CPU 4-7 
+ * PC4-7 = Data CPU 4-7 
 */
 #include "midiControl.h"
 
@@ -78,13 +78,14 @@ void setupPorts(){
   DDRA = 0x00;
   PORTA = 0x00;  // no pull-ups
   //PORTB is input for select lines
-  DDRB = 0x00;
-  PORTB = 0b11110000;
-  //PORTC is output for RAM Chip
-  DDRC = 0xFF; // PORT C as output
+  //DDRB = 0x00;
+  //PORTB = 0b11110000;
+  //PORTB is output for RAM Chip
+  DDRB = 0xFF; // PORT C as output
 
-  //PORT E is output
-  DDRE |= (0b1111 << 2);
+  //PORT C 4-7 is output
+  DDRC |= (0b1111 << 4);
+
   setupPortF();
 
   //SELECT LINES

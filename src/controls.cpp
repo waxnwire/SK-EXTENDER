@@ -11,13 +11,13 @@
 
 // Rotary Encoder Pins for ATMEGA128
 
-#define ENCODER_SW_PIN   6  // PE6
-#define ENCODER_CLK_PIN  3  // PG3
-#define ENCODER_DT_PIN   4  // PG4
+#define ENCODER_SW_PIN   5  // PE5
+#define ENCODER_CLK_PIN  7  // PE7
+#define ENCODER_DT_PIN   6  // PE6
 
 #define ENCODER_SW_READ   (PINE & (1 << ENCODER_SW_PIN))
-#define ENCODER_CLK_READ  (PING & (1 << ENCODER_CLK_PIN))
-#define ENCODER_DT_READ   (PING & (1 << ENCODER_DT_PIN))
+#define ENCODER_CLK_READ  (PINE & (1 << ENCODER_CLK_PIN))
+#define ENCODER_DT_READ   (PINE & (1 << ENCODER_DT_PIN))
 
 
 
@@ -44,8 +44,12 @@ bool lastClk;
 
 void initButtons(){
   DDRE &= ~(1 << ENCODER_SW_PIN); // PE6 input
-  DDRG &= ~(1 << ENCODER_CLK_PIN); // PG3 input
-  DDRG &= ~(1 << ENCODER_DT_PIN);  // PG4 input
+  DDRE &= ~(1 << ENCODER_CLK_PIN); // PG3 input
+  DDRE &= ~(1 << ENCODER_DT_PIN);  // PG4 input
+  PORTE |= (1 << ENCODER_SW_PIN); // Enable pull-up on PE6
+  PORTE |= (1 << ENCODER_CLK_PIN); // Enable pull-up on PG3
+  PORTE |= (1 << ENCODER_DT_PIN);  // Enable pull-up on PG4
+  encoderPressed=false;
   Serial.println("initButtons");
 }
 
@@ -58,10 +62,10 @@ void handleEncoder() {
   if (clk != lastClk) {
     if(dt != clk){
       encoderStep=-1;
-      //Serial.println("ccw");
+      Serial.println("ccw");
     }else {
       encoderStep=1;
-      //Serial.println("cw");
+      Serial.println("cw");
     }
     receiveEncoderChange(encoderStep);
     lastClk = clk;
@@ -72,7 +76,7 @@ void handleEncoder() {
 void handleEncoderSwitch() {
     bool btn = ENCODER_SW_READ;
     if (!btn){
-      //Serial.println("button down");
+      Serial.println("button down");
       //button is down
         if(!encoderPressed){
           encoderPressed=true;

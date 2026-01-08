@@ -31,6 +31,8 @@ void setup() {
   Serial.println("test 2");
   SPI.begin();
   initDisplay();
+  printMenu();
+  printValue();
   initButtons();
   setupPorts();
 }
