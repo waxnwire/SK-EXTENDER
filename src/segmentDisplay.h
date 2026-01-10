@@ -19,6 +19,8 @@ void setMenuChanged(bool v);
 void setValueChanged(bool v);
 
 void receiveEncoderChange(int encoderStep);
+void receiveEncoderShortRelease();
+void receiveEncoderLongRelease();
 void receiveEncoderRelease(bool encoderPressed);
 
 #endif

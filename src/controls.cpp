@@ -12,8 +12,8 @@
 // Rotary Encoder Pins for ATMEGA128
 
 #define ENCODER_SW_PIN   5  // PE5
-#define ENCODER_CLK_PIN  7  // PE7
-#define ENCODER_DT_PIN   6  // PE6
+#define ENCODER_CLK_PIN  6  // PE7
+#define ENCODER_DT_PIN   7  // PE6
 
 #define ENCODER_SW_READ   (PINE & (1 << ENCODER_SW_PIN))
 #define ENCODER_CLK_READ  (PINE & (1 << ENCODER_CLK_PIN))
@@ -34,12 +34,10 @@
 unsigned long lastEncoderTime = 0;
 unsigned long lastButtonTime = 0;
 const int debounceDelay = 150;  // Button debounce time
-const int longPressTime = 1000; // Button held for 3 second before release is a long hold
+const int longPressTime = 500; // Button held for 3 second before release is a long hold
 //return values;
 int encoderStep;
 bool encoderPressed;
-bool encoderReleased;
-bool encoderLongPressed;
 bool lastClk;
 
 void initButtons(){
@@ -80,7 +78,6 @@ void handleEncoderSwitch() {
       //button is down
         if(!encoderPressed){
           encoderPressed=true;
-          encoderLongPressed=false;
           lastButtonTime=millis();
         }       
         return;
@@ -89,15 +86,12 @@ void handleEncoderSwitch() {
         if(encoderPressed && lastButtonTime < millis()-longPressTime){
           Serial.println("long");
           encoderPressed=false;
-          encoderLongPressed=true;
-          receiveEncoderRelease(encoderLongPressed);
+          receiveEncoderLongRelease();
         }
         if(encoderPressed && lastButtonTime < millis()-debounceDelay){
           Serial.println("short");
           encoderPressed=false;
-          encoderLongPressed=false;
-          encoderReleased=true;
-          receiveEncoderRelease(encoderLongPressed);
+          receiveEncoderShortRelease();
         }
     }
 }
@@ -105,12 +99,3 @@ int encoderMoved(){
   return encoderStep;
 }
 
-bool switchPressed(){
-  return encoderPressed;
-}
-bool switchLongRelease(){
-  return encoderLongPressed;
-}
-bool switchReleased(){
-  return encoderReleased;
-}

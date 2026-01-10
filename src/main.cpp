@@ -53,7 +53,7 @@ void loop() {
     printMenu();
     setMenuChanged(false);
   }
-  if (valueChanged()){
+  if(valueChanged()){
     printValue();
     setValueChanged(false);
   }

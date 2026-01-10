@@ -11,8 +11,5 @@ void initButtons();
 void handleEncoder();
 int encoderMoved();
 void handleEncoderSwitch();
-bool switchPressed();
-bool switchReleased();
-bool switchLongRelease();
 
 #endif

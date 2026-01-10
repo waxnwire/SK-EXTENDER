@@ -103,9 +103,9 @@ void sendByte(byte data) {
   }
 }
 void printMenu(){
-  sendCommand(4,menuItems[currentMenuItem].menuChar);
+  sendCommand(1,menuItems[currentMenuItem].menuChar);
   //sendCommand(4,0x6D);//C
-  sendCommand(3,0b00000001); // a dash
+  sendCommand(2,0b00000001); // a dash
 
 }
 void printValue(){
@@ -113,8 +113,8 @@ void printValue(){
   int value = menuItems[currentMenuItem].currentSelection;
   int ones = value %10;
   int tens = value/10;
-  sendCommand(2,digits[tens]);
-  sendCommand(1,digits[ones]);
+  sendCommand(3,digits[tens]);
+  sendCommand(4,digits[ones]);
 }
 
 bool menuChanged(){
@@ -150,3 +150,27 @@ void receiveEncoderChange(int encoderStep){
 }
 
 void receiveEncoderRelease(bool encoderPressed){}
+
+void receiveEncoderShortRelease(){
+  if(menuValue==1){
+    //Switch to menu
+    menuValue=0;
+    Serial.println("switch to menu");
+  }else{
+    //Switch to value
+    menuValue=1;
+    Serial.println("switch to value");
+  }
+  setMenuChanged(true);
+  setValueChanged(true);
+}
+void receiveEncoderLongRelease(){
+  //Move to next menu item
+  currentMenuItem++;
+  if(currentMenuItem >= menuSize){
+    currentMenuItem=0;
+  }
+  Serial.print("move to menu item: ");
+  Serial.println(currentMenuItem);
+  setMenuChanged(true);
+}
