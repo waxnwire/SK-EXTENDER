@@ -22,6 +22,12 @@ int currentMenuItem=0;
 bool updateMenu=true;
 bool updateValue=true;
 bool menuValue=1; // 0=menu 1=value
+bool menuIsActive=false;
+bool valueIsActive=false;
+int activeMenuItem=0; //0-none,1-menu,2-value
+int flashLength=500; //milliseconds
+unsigned long lastFlashTime=0;
+bool flashState=false; //false=off,true=on
 
 byte digits[10]={0b01111110, 0b00110000, 0b01101101, 0b01111001, 0b00110011, 0b01011011, 0b01011111, 0b01110000,0b01111111, 0b01110011};
 
@@ -103,24 +109,50 @@ void sendByte(byte data) {
   }
 }
 void printMenu(){
-  sendCommand(1,menuItems[currentMenuItem].menuChar);
-  //sendCommand(4,0x6D);//C
-  sendCommand(2,0b00000001); // a dash
-
+  if(activeMenuItem==1 && flashState){
+    //flash menu item
+    sendCommand(1,0b00000000); //blank
+    updateMenu=true;
+  }else{
+    //normal display
+    sendCommand(1,menuItems[currentMenuItem].menuChar);
+    //sendCommand(4,0x6D);//C
+    sendCommand(2,0b00000001); // a dash
+    updateMenu=true;
+  }
 }
 void printValue(){
-  //print ones digit
-  int value = menuItems[currentMenuItem].currentSelection;
-  int ones = value %10;
-  int tens = value/10;
-  sendCommand(3,digits[tens]);
-  sendCommand(4,digits[ones]);
+  if(activeMenuItem==2 && flashState){
+    //flash value
+    sendCommand(3,0b00000000); //blank
+    sendCommand(4,0b00000000); //blank
+    updateValue=true;
+  }else{
+    //normal display
+    //print ones digit
+    int value = menuItems[currentMenuItem].currentSelection;
+    int ones = value %10;
+    int tens = value/10;
+    sendCommand(3,digits[tens]);
+    sendCommand(4,digits[ones]);
+    updateValue=true;
+  }
 }
 
 bool menuChanged(){
+  if(millis()-lastFlashTime >= flashLength){
+    flashState= !flashState;
+    lastFlashTime=millis();
+    updateMenu=true;
+  }
   return updateMenu;
 }
 bool valueChanged(){
+  if(millis()-lastFlashTime >= flashLength){
+    flashState= !flashState;
+    lastFlashTime=millis();
+    updateValue=true;
+  }
   return updateValue;
 }
 
@@ -132,45 +164,70 @@ void setValueChanged(bool v){
 }
 
 void receiveEncoderChange(int encoderStep){
-  if(menuValue=1){
-    menuItems[currentMenuItem].currentSelection = menuItems[currentMenuItem].currentSelection+encoderStep;
+  Serial.print("Active Menu Item: ");
+  Serial.println(activeMenuItem);
+  switch (activeMenuItem) {
+    case 0: //no active menu, start editing menu
+      Serial.println("no active menu, encoder ignored");
+      activeMenuItem = 1;
+      break;
+    case 2: // editing value
+      menuItems[currentMenuItem].currentSelection = menuItems[currentMenuItem].currentSelection+encoderStep;
 
-    if(menuItems[currentMenuItem].currentSelection >= menuItems[currentMenuItem].menuSize){
-      menuItems[currentMenuItem].currentSelection=0;
-    }else if(menuItems[currentMenuItem].currentSelection <= 0){
-      menuItems[currentMenuItem].currentSelection=menuItems[currentMenuItem].menuSize-1;
-    }
-    Serial.print("current value: ");
-    Serial.println(menuItems[currentMenuItem].currentSelection);
-    updateValue=true;
-  }if(menuValue=0){
-    currentMenuItem++;
-    updateMenu=true;
+      if(menuItems[currentMenuItem].currentSelection >= menuItems[currentMenuItem].menuSize){
+        menuItems[currentMenuItem].currentSelection=0;
+      }else if(menuItems[currentMenuItem].currentSelection <= 0){
+        menuItems[currentMenuItem].currentSelection=menuItems[currentMenuItem].menuSize-1;
+      }
+      Serial.print("current value: ");
+      Serial.println(menuItems[currentMenuItem].currentSelection);
+      updateValue=true;
+      flashState=false; //reset flash state
+      lastFlashTime=millis();
+      break;
+    case 1://navigating menu
+      Serial.println("navigating menu");
+      currentMenuItem++;
+      if(currentMenuItem >= menuSize){
+        currentMenuItem=0;
+      }
+      Serial.print("current menu item: ");
+      Serial.println(currentMenuItem);
+      flashState=false; //reset flash state
+      lastFlashTime=millis();
+      updateMenu=true;
+      break;
   }
 }
 
-void receiveEncoderRelease(bool encoderPressed){}
 
 void receiveEncoderShortRelease(){
-  if(menuValue==1){
-    //Switch to menu
-    menuValue=0;
-    Serial.println("switch to menu");
-  }else{
-    //Switch to value
-    menuValue=1;
-    Serial.println("switch to value");
+  switch(activeMenuItem){
+    case 0://no active menu, switch to menu
+      activeMenuItem=1;
+      Serial.println("switch to menu");
+      break;
+    case 1://currently in menu, switch to value
+      activeMenuItem=2;
+      flashState=true; //reset flash state
+      lastFlashTime=millis();
+      Serial.println("switch to value");
+      break;
+    case 2://currently editing value, confirm value
+      activeMenuItem=0;
+      flashState=true; //reset flash state
+      lastFlashTime=millis();
+      menuItems[currentMenuItem].confirmedSelection=menuItems[currentMenuItem].currentSelection;
+      Serial.println("confirm value and exit");
+      break;
   }
   setMenuChanged(true);
   setValueChanged(true);
 }
 void receiveEncoderLongRelease(){
-  //Move to next menu item
-  currentMenuItem++;
-  if(currentMenuItem >= menuSize){
-    currentMenuItem=0;
-  }
-  Serial.print("move to menu item: ");
-  Serial.println(currentMenuItem);
+  //long press always exits to no active menu
+  activeMenuItem=0;
+  Serial.println("long press - exit to no active menu");
   setMenuChanged(true);
+  setValueChanged(true);
 }

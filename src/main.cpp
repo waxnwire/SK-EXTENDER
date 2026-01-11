@@ -51,6 +51,7 @@ void loop() {
   // Refresh display only if needed
   if (menuChanged()){
     printMenu();
+    printValue();
     setMenuChanged(false);
   }
   if(valueChanged()){
