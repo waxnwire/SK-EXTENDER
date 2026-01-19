@@ -1,29 +1,52 @@
 /*
- * ATMEGA128
+ * ATMEGA128 V2.0
  * PORTS
  * PA0-7 = Data Lines
- * PB0 has an LED
+ * PB0 - RAM_Write Enables
  * PB1 = SCK
- * PB4-7 = Select 8-11
- * PC1-6 = RAM Address Lines
- * PC7 = RAM Write Enables
- * PD0 = SCL & PD1 = SDA for OLED
+ * PB2-7 = RAM Address Lines
+ * PC0-3 = Select Lines S8-11 
+ * PC4-7 = Data Lines (TO CPU 4-7)
+ * PD0&1 = empty
  * PD2 = RX & PD3 = TX for MIDI
- * PD5 = ENV INH, PD6 = ENV B, PD 7= ENV A
+ * PD4 = empty
+ * PD5-7 = Octave Control Lines
  * PE0 = RX & MOSI for programming
  * PE1 = TX * MIDO for programming
- * PE2-7 = Data Keyboard 4-7
- * PE7 = Encoder SW
- * PF0-7 = Select Lines
- * PG3 = EN_CLK
- * PG4 = EN_DT
+ * PE2 = DIS_CLK
+ * PE3 = DIS_LOAD
+ * PE4 = DIS_DIN
+ * PE5 = Encoder SW
+ * PE6 = Encoder_DT
+ * PE7 = Encoder_CLK
+ * PF0-7 = Select Lines S0-7
+ * PG0 = Envelope Inhibit
+ * PG1 = Envelope A
+ * PG2 = Envelope B
 */
 #include <SPI.h>
 #include <Wire.h>
 #include <Arduino.h>
+#include "envelope.h"
+#include "octave.h"
 #include "segmentDisplay.h"
 #include "controls.h"
 #include "midiControl.h"
+#include "ram.h"
+#include "envelope.h"
+#include "octave.h"
+
+void dataLineDuplication();
+void diagPorts();
+
+/* diagnostic*/
+// Track last-seen values for each port
+uint8_t lastA = 0xFF;
+uint8_t lastC = 0xFF;
+uint8_t lastF = 0xFF;
+bool firstRun = true;
+
+
 
 // === Arduino Setup ===
 void setup() {
@@ -35,6 +58,11 @@ void setup() {
   printValue();
   initButtons();
   setupPorts();
+  setupRAM();
+  setupEnvelope();
+  setWriteProtect(false); //enable RAM writing at start
+  //setupOctave();
+  //setOctave(4); //default octave 4
 }
 
 void loop() {
@@ -43,6 +71,7 @@ void loop() {
   
   checkMIDI();
   //dataLineDuplication();
+  //diagPorts();
   
   if(selectLinesChanged()){
     readDataLines();
@@ -63,17 +92,55 @@ void loop() {
 /* TEMP CODE*/
 void dataLineDuplication(){
   // Step 1: Read bits PA4..PA7
+  //Serial.print("PORTA: "); Serial.println(PINA,BIN);
   uint8_t pa_bits = PINA & (0b1111 << 4); // Mask out everything except bits 4-7
-  // Step 2: Shift them so PA4 aligns with PE2
-  /* !!!!IN NEXT VERSION NO BIT SHIFTING NEEDED!!!!*/
-  // PA4(4) → PE2(2) → shift right by 2
-  // PA5(5) → PE3(3)
-  // PA6(6) → PE4(4)
-  // PA7(7) → PE5(5)
-  pa_bits >>= 2; // Moves bits 4-7 down to positions 2-5
-  // Step 3: Clear PE2..PE5 before writing
-  PORTE &= ~(0b1111 << 2);
+  /* !!!!IN THIS VERSION NO BIT SHIFTING NEEDED!!!!*/
 
-  // Step 4: Write the shifted bits to PE2..PE5
-  PORTE |= pa_bits;
+  // Step 2: Clear PC4..PC7 before writing
+  PORTC &= ~(0b1111 << 4);
+
+  // Step 4: Write the shifted bits to PC4..PC7
+  PORTC |= pa_bits;
+  //Serial.print("PA bits: "); Serial.println(pa_bits,BIN);
+}
+
+void diagPorts() {
+  uint8_t a = PINA;
+  uint8_t c = PINC;
+  uint8_t f = PINF;
+
+  // On first run, print full state
+  if (firstRun) {
+    Serial.print("INIT A="); Serial.print(a, BIN);
+    Serial.print(" C="); Serial.print(c, BIN);
+    Serial.print(" F="); Serial.println(f, BIN);
+    firstRun = false;
+  }
+
+  // Check PORTA changes
+  if (a != lastA) {
+    Serial.print("PORTA change: ");
+    Serial.print(lastA, BIN);
+    Serial.print(" -> ");
+    Serial.println(a, BIN);
+    lastA = a;
+  }
+
+  // Check PORTC changes
+  if (c != lastC) {
+    Serial.print("PORTC change: ");
+    Serial.print(lastC, BIN);
+    Serial.print(" -> ");
+    Serial.println(c, BIN);
+    lastC = c;
+  }
+
+  // Check PORTF changes
+  if (f != lastF) {
+    Serial.print("PORTF change: ");
+    Serial.print(lastF, BIN);
+    Serial.print(" -> ");
+    Serial.println(f, BIN);
+    lastF = f;
+  }
 }

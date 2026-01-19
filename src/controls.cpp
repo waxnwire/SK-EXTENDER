@@ -74,7 +74,7 @@ void handleEncoder() {
 void handleEncoderSwitch() {
     bool btn = ENCODER_SW_READ;
     if (!btn){
-      Serial.println("button down");
+      //Serial.println("button down");
       //button is down
         if(!encoderPressed){
           encoderPressed=true;

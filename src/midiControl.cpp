@@ -2,17 +2,17 @@
 /*
  * ATMEGA128
  * PORTS
- * PA0-7 = Data Lines (0-3 CC / 4-7 note) coming from keyboard
- * PC0-3 = Select 8-11
- * PF0-7 = Select 0-7
- * PC4-7 = Data CPU 4-7 
+ * PA0-7 = Data Lines (0-3 CC [read & write]/ 4-7 notes [read & write if keyboardDataLineActive is FALSE, read only if TRUE])
+ * PC0-3 = Select 8-11 (read only )
+ * PF0-7 = Select 0-7 (read only)
+ * PC4-7 = Data CPU 4-7 (write only if keyboardDataLineActive is TRUE )
 */
 #include "midiControl.h"
 
 const byte noteON    = 0b10010000;//144 = 10010000 in binary, note on command
 const byte noteOFF   = 0b10000000;//128 = 10000000 in binary, note off command
-const byte controlChange = 0xB0; //
-const byte programChange = 0xC0; //
+const byte controlChange = 0xB0; // 176 = 10110000 in binary, control change
+const byte programChange = 0xC0; // 192 = 11000000 in binary, program change
 
 int noteSelectListInt[32] = {
   0,0,0,0,
@@ -44,6 +44,7 @@ bool noteOnOff[8][4]; // true if note is being played by the keyboard
 
 bool keyboardDataLineActive = true;
 bool sendKeyboardDataLineToCPU= true; // the Data Keyboard Line goes straight through to the data of the CPU (e.g. FALSE means keyboard sends midi, but doesn't make sound)
+
 uint16_t currentSelectByte; // the selectByte - 10bits
 int currentSelectLine; // a number from 0-10 saying which select line is high
 uint8_t currentDataByte; // the dataByte - 8bits for the Current Select Line
@@ -74,46 +75,66 @@ void setupPorts(){
   for (int i=0;i<12;i++){
     activeDataMasks[i]=0;
   }
+  /*
+   * PORT SETUP - SELECT LINES (READ)
+  */
+  //PORT C 0-3 is input for select lines 8-11
+  DDRC = 0x00; // PORT C as input
+  PORTC = 0x00;  // no pull-ups
+
+  setupPortF();
+  /*
+   * PORT SETUP - DATA LINES (READ & WRITE)
+  */
   // PORTA is input for data lines
   DDRA = 0x00;
   PORTA = 0x00;  // no pull-ups
-  //PORTB is input for select lines
-  //DDRB = 0x00;
-  //PORTB = 0b11110000;
-  //PORTB is output for RAM Chip
-  DDRB = 0xFF; // PORT C as output
-
-  //PORT C 4-7 is output
-  DDRC |= (0b1111 << 4);
-
-  setupPortF();
-
-  //SELECT LINES
-  setupPortF();
 
   if(keyboardDataLineActive){
     // DATA CPU LINES 
     // Configure PA4..PA7 as inputs
-    DDRA &= ~(0b1111 << 4); // Clear bits 4,5,6,7 to set as input
-    // Configure PE2..PE5 as outputs
-    DDRE |= (0b1111 << 2);  // Set bits 2,3,4,5 as output
+    DDRC |= 0b11110000;
   }
+  /*
+   * MIDI SETUP
+  */
+  DDRD |= (1 << PD3); // Set PD3 (TX) as output
+  DDRD &= ~(1 << PD2); // Set PD2 (RX) as input
+  //PORTD |= (1 << PD2); // Enable pull-up resistor on PD2 (RX)
+  //PORTD &= ~(1 << PD3); // Ensure PD3 (TX) is low
+  //UCSR1B = (1 << RXEN1) | (1 << TXEN1);  // Enable RX, TX
+
   Serial1.begin(31250);
+  Serial.println("MIDI Serial started");
 }
 void setupPortF() {
-  // Disable JTAG (must write JTD twice within 4 cycles)
+  // Disable interrupts to ensure the two writes are consecutive
+  uint8_t sreg = SREG;
+  cli();
   MCUCSR |= (1 << JTD);
-  MCUCSR |= (1 << JTD);
+  MCUCSR |= (1 << JTD);  // must write twice within 4 cycles
+  SREG = sreg;
 
-  // Disable ADC (so PF pins are digital I/O)
-  ADCSRA &= ~(1 << ADEN);
-
-  // Configure PF as inputs with no pull-ups
+  // Configure PF as input with no pull-ups
   DDRF = 0x00;
   PORTF = 0x00;
 
   delay(50); // let lines settle
   Serial.println("--- PORTF & system status ---");
+  Serial.print("MCUCR = ");
+  Serial.println(MCUCR, BIN);
+
+
+  Serial.print("DDRF = "); Serial.println(DDRF, BIN);
+  Serial.print("PORTF = "); Serial.println(PORTF, BIN);
+  Serial.print("PINF = "); Serial.println(PINF, BIN);
+  Serial.println("=== SINGLE PIN DEBUG START ===");
+  Serial.print("ASSR=");
+  Serial.println(ASSR, BIN);
+
+  Serial.print("TCCR2=");
+  Serial.println(TCCR2, BIN);
+
 }
 
 bool selectLinesChanged() {
@@ -121,8 +142,10 @@ bool selectLinesChanged() {
   static uint16_t currentSelectByte = 0;
   bool result;
   uint8_t currentPF = PINF;       // Select 0–7
-  uint8_t currentPB = (PINB >> 4) & 0x0F; // Select 8–11
-  uint16_t newSelectByte = currentPF | (currentPB << 8); // combine into 12-bit number
+  //Serial.print("PINF: "); Serial.println(currentPF,BIN);
+  uint8_t currentPC = PINC;          // read PORTC 0-3 for Select 8-11
+  currentPC = currentPC & 0b00001111; // mask
+  uint16_t newSelectByte = currentPF | (currentPC << 8); // combine into 12-bit number
 
   if (newSelectByte == currentSelectByte) {
     /* Select Line hasn't changed */
@@ -140,7 +163,8 @@ bool selectLinesChanged() {
     // set any HIGH DATA Lines to LOW
     //DDRA = 0x0F;  // set PORTA0-3 (data) to output
     //PORTA = 0x00; // set all data lines low as this is a pulse/break
-    PORTE &= ~0b00111100;   // clears bits 2,3,4,5
+    //PORTE &= ~0b00111100;   // clears bits 2,3,4,5
+    //Serial.println("select line error (pulse or zero)");
     return false;
   }
 
@@ -158,7 +182,7 @@ void readMatrix(int s, int d){
   //Serial.println(s);
   // data and select lines
   switch(d){
-    case 0:
+    case 0: // data line 0
     if(s==0){
       Serial.println("portamento");
       writeMIDICC(65,64);
@@ -191,7 +215,7 @@ void readMatrix(int s, int d){
       Serial.println("Play");
     }
     break;
-  case 1:
+  case 1: // data line 1
     if(s==0){
       Serial.println("harmonic synth");
     }
@@ -223,7 +247,7 @@ void readMatrix(int s, int d){
       Serial.println("Record");
     }
     break;
-  case 2:
+  case 2: // data line 2
     if(s==0){
       Serial.println("Envelope Select");
     }
@@ -255,7 +279,7 @@ void readMatrix(int s, int d){
       Serial.println("record-2");
     }
     break;
-  case 3:
+  case 3: // data line 3
     if(s==0){
       Serial.println("Vibrato");
     }
@@ -287,18 +311,18 @@ void readMatrix(int s, int d){
       Serial.println("demo");
     }
     break;
-  case 4:
+  case 4: // data line 4
     if(s==8){
       Serial.println("one key play R");
     }
     break;
-  case 5:
+  case 5: // data line 5
     if(s==8){
       Serial.println("one key play L");
     }
     break;
-  case 7:
-    if(s==8){
+  case 7: // data line 7
+    if(s==9){
       Serial.println("power off");
     }
     break;
@@ -309,7 +333,7 @@ void writeDataLines(){
   /* 
    * PORTA 0-3 is for CC
    * PORTA 4-7 is for Notes IF keyboardDataLineActive FALSE
-   * PE2-7 = Data CPU 4-7 (bit shifted) is for Notes IF keyboardDataLineActive is TRUE
+   * PORTC 4-7 = Data CPU 4-7 (bit shifted) is for Notes IF keyboardDataLineActive is TRUE
   */
   if (activeDataMasks[currentSelectLine] & 0x0F) { // masked for bits 0-3
     Serial.println("writing CC");
@@ -324,17 +348,13 @@ void writeDataLines(){
     PORTA = 0x00;  // no pull-ups
   }
 
-  if (true) { // masked for bits 4-7
+  if (keyboardDataLineActive) { // masked for bits 4-7
     uint8_t pa_bits = activeDataMasks[currentSelectLine] & 0xF0; // Mask out everything except bits 4-7
     //Serial.println("writing NOTES");
     // true if any of the last 4 bits (4–7) are HIGH
-    // IF using CPU & Keyboard data lines THEN use PORTE (in current version bits need to be shifted)
+    // IF using CPU & Keyboard data lines THEN use PORTC (in current version bits need to be shifted)
     
-    pa_bits >>= 2; // Moves bits 4-7 down to positions 2-5
-    //Serial.print("PORT E: ");
-    //Serial.println(pa_bits,BIN);
-    PORTE &= ~(0b1111 << 2); // Step 3: Clear PE2..PE5 before writing 
-    PORTE |= pa_bits; // Step 4: Write the shifted bits to PE2..PE5
+    PORTC = pa_bits & 0b11110000; // Step 2: Write the upper nibble to PC4..PC7
     // IF only using combined CPU&KEY Data Lines then use PORTA and turn on those pins as outputs
   }
 }
@@ -398,6 +418,9 @@ void writeMIDImessage(int command, int MIDInote, int MIDIvelocity) {
   Serial1.write(command);//send note on or note off command 
   Serial1.write(MIDInote);//send pitch data
   Serial1.write(MIDIvelocity);//send velocity data
+  Serial.print("MIDI message sent: ");
+  Serial.print(command); Serial.print(" ");
+  Serial.println(MIDInote); Serial.print(" ");
 }
 
 // Control Change
@@ -417,14 +440,18 @@ void writeMIDIProgram(int programNumber) {
 
 
 void checkMIDI() {
-  while (Serial1.available() > 0) { 
+  while (Serial1.available() > 0) {
+    Serial.print("MIDI data received: ");
     byte commandByte = Serial1.read();
     
     byte status = commandByte & 0xF0;   // upper nibble = message type
     byte channel = commandByte & 0x0F;  // lower nibble = channel
-
-    if(channel != midiInChannel)
-      continue; // ignore this midi data - wrong channel
+    Serial.print("Status: ");
+    Serial.print(status, HEX);
+    Serial.print(" Command: ");
+    Serial.println(commandByte, HEX);
+    //if(channel != midiInChannel)
+      //continue; // ignore this midi data - wrong channel
 
     switch (status) {
       case 0x90: { // Note On

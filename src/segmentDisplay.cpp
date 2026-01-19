@@ -13,9 +13,12 @@
 
 #include "segmentDisplay.h"
 #include "MenuItem.h"
+#include "ram.h"
+#include "envelope.h"
+#include "octave.h"
 
 // Now create an array of MenuItem structs
-MenuItem menuItems[5];
+MenuItem menuItems[6];
 int menuSize = sizeof(menuItems) / sizeof(menuItems[0]);
 int currentMenuItem=0;
 
@@ -35,6 +38,7 @@ void setupDisplay();
 void setupMenu();
 void sendCommand(byte reg, byte data);
 void sendByte(byte data);
+void confirmValue(int menuItem, int value);
 
 void initDisplay() {
 
@@ -63,15 +67,18 @@ void setupMenu(){
   menuItems[1].menuChar=0b01001111; // E
   menuItems[1].menuSize=5;
   menuItems[1].countFromZero=true;
+  //Octave (0-7) --- IGNORE ---
+  menuItems[2].menuChar=0b01111111; // 8 
+  menuItems[2].menuSize=8;
   //MIDI IN (0-15)
-  menuItems[2].menuChar=0b00000110; // I
-  menuItems[2].menuSize=16;
-  //MIDI OUT (0-15)
-  menuItems[3].menuChar=0b01111110; // O
+  menuItems[3].menuChar=0b00000110; // I
   menuItems[3].menuSize=16;
+  //MIDI OUT (0-15)
+  menuItems[4].menuChar=0b01111110; // O
+  menuItems[4].menuSize=16;
   //MIDI THRU
-  menuItems[4].menuChar=0b00001111; // t
-  menuItems[4].menuSize=2;
+  menuItems[5].menuChar=0b00001111; // t
+  menuItems[5].menuSize=2;
 }
 void setupDisplay() {
   // ---- Configure pins as outputs ----
@@ -213,12 +220,13 @@ void receiveEncoderShortRelease(){
       lastFlashTime=millis();
       Serial.println("switch to value");
       break;
-    case 2://currently editing value, confirm value
-      activeMenuItem=0;
+    case 2://currently editing value, confirm value, allow you to continue editing value
+      //activeMenuItem=0;
       flashState=true; //reset flash state
       lastFlashTime=millis();
       menuItems[currentMenuItem].confirmedSelection=menuItems[currentMenuItem].currentSelection;
       Serial.println("confirm value and exit");
+      confirmValue(currentMenuItem, menuItems[currentMenuItem].confirmedSelection);
       break;
   }
   setMenuChanged(true);
@@ -230,4 +238,42 @@ void receiveEncoderLongRelease(){
   Serial.println("long press - exit to no active menu");
   setMenuChanged(true);
   setValueChanged(true);
+}
+
+void confirmValue(int m, int v){
+  switch(m){
+    case 0:
+      //Sample/Synth Change
+      Serial.print("Set Sample/Synth to ");
+      Serial.println(v);
+      setAddress(v);
+      break;
+    case 1:
+      //Envelope
+      Serial.print("Set Envelope to ");
+      Serial.println(menuItems[currentMenuItem].confirmedSelection);
+      setEnvelope(v);
+      break;
+    case 2:
+      //Octave
+      Serial.print("Set Octave to ");
+      Serial.println(menuItems[currentMenuItem].confirmedSelection);
+      setOctave(v);
+      break;
+    case 3:
+      //MIDI IN
+      Serial.print("Set MIDI IN Channel to ");
+      Serial.println(menuItems[currentMenuItem].confirmedSelection);
+      break;
+    case 4:
+      //MIDI OUT
+      Serial.print("Set MIDI OUT Channel to ");
+      Serial.println(menuItems[currentMenuItem].confirmedSelection);
+      break;
+    case 5:
+      //MIDI THRU
+      Serial.print("Set MIDI THRU to ");
+      Serial.println(menuItems[currentMenuItem].confirmedSelection);
+      break;
+  }
 }
