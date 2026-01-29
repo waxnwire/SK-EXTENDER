@@ -61,8 +61,9 @@ void setup() {
   setupRAM();
   setupEnvelope();
   setWriteProtect(false); //enable RAM writing at start
-  //setupOctave();
-  //setOctave(4); //default octave 4
+  setupOctave();
+  setOctave(0); //default octave 4
+
 }
 
 void loop() {
