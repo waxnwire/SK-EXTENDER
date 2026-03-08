@@ -514,7 +514,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "svg/",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "display_components.stl",
