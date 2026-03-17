@@ -114,7 +114,7 @@
 			(sketchdnponfab yes)
 			(crossoutdnponfab yes)
 			(subtractmaskfromsilk no)
-			(outputformat 5)
+			(outputformat 4)
 			(mirror no)
 			(drillshape 0)
 			(scaleselection 1)
@@ -1851,7 +1851,7 @@
 		(property "Reference" "J12"
 			(at -1.27 -2.77 90)
 			(layer "F.SilkS")
-			(uuid "243175a5-4b6e-454e-9362-e584b3c2eff0")
+			(uuid "81c8b68e-0e2d-4964-ad16-0e02bd588b96")
 			(effects
 				(font
 					(size 1 1)
@@ -1862,7 +1862,7 @@
 		(property "Value" "Conn_02x08_Odd_Even"
 			(at -1.27 20.55 90)
 			(layer "F.Fab")
-			(uuid "61a54a62-6a3c-4767-b2d0-b0d84ac286d4")
+			(uuid "dc442b30-e9a5-43d5-a5a4-710ef70981ae")
 			(effects
 				(font
 					(size 1 1)
@@ -1874,7 +1874,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "767e8c56-0f81-4702-bca3-9cdda058b0b8")
+			(uuid "e9e74b3c-8035-4982-a786-18398b8c75f5")
 			(effects
 				(font
 					(size 1 1)
@@ -1886,7 +1886,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "5823ce95-aa1a-4675-ae2d-d037752eefdc")
+			(uuid "1aac8a14-f9e2-4864-afaa-ddc2a0a0214b")
 			(effects
 				(font
 					(size 1 1)
@@ -2726,13 +2726,13 @@
 	(footprint "Connector_PinSocket_2.54mm:PinSocket_2x02_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "f0524c53-1d87-47f5-b4ac-ecfd0f857e0d")
-		(at 171.4358 132.8138)
+		(at 171.4358 132.549)
 		(descr "Through hole straight socket strip, 2x02, 2.54mm pitch, double cols (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 2x02 2.54mm double row")
 		(property "Reference" "J13"
 			(at -1.27 -2.77 0)
 			(layer "F.SilkS")
-			(uuid "b5c14ad7-fbe4-4e2c-972b-22474192a611")
+			(uuid "f842da7d-5fec-402f-b5f1-af1e2116d27f")
 			(effects
 				(font
 					(size 1 1)
@@ -2743,7 +2743,7 @@
 		(property "Value" "Conn_02x02_Counter_Clockwise"
 			(at -1.27 5.31 0)
 			(layer "F.Fab")
-			(uuid "5e787388-7af9-48b0-b049-b8c42d2ae40a")
+			(uuid "6c5c52dc-8223-483a-bf93-22d3ff486168")
 			(effects
 				(font
 					(size 1 1)
@@ -2755,7 +2755,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "464d0d05-7112-480d-a9ad-13e6c7a5eb10")
+			(uuid "432d4bbb-2fb2-47da-b0b2-b488ea81fcdd")
 			(effects
 				(font
 					(size 1 1)
@@ -2767,7 +2767,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "8c84a265-a78a-4576-9470-c8b1c620504d")
+			(uuid "38c30b52-fcef-4366-a62b-47f88b686076")
 			(effects
 				(font
 					(size 1 1)
