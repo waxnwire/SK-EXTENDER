@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Adobe Illustrator 29.2.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="595.28px" height="841.89px" viewBox="0 0 595.28 841.89" style="enable-background:new 0 0 595.28 841.89;"
+	 xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#050404;stroke-miterlimit:10;}
+	.st1{fill:none;stroke:#050404;stroke-width:1.1011;stroke-miterlimit:10;}
+</style>
+<circle class="st0" cx="206.05" cy="358.79" r="4.29"/>
+<circle class="st0" cx="395.98" cy="358.79" r="4.29"/>
+<circle class="st0" cx="395.98" cy="489.43" r="4.29"/>
+<circle class="st0" cx="206.05" cy="488.63" r="4.29"/>
+<circle class="st0" cx="427.64" cy="358.83" r="4.25"/>
+<circle class="st0" cx="427.64" cy="489.43" r="4.25"/>
+<circle class="st0" cx="168.51" cy="488.63" r="4.25"/>
+<circle class="st0" cx="168.51" cy="358.83" r="4.25"/>
+<rect x="276.05" y="390.67" class="st0" width="92.88" height="30.24"/>
+<rect x="291.02" y="472.14" class="st0" width="60.52" height="17.29"/>
+<rect x="353.73" y="437.45" class="st0" width="17.29" height="17.29"/>
+<rect x="291.02" y="437.45" class="st0" width="60.52" height="17.29"/>
+<circle class="st1" cx="235.41" cy="406.13" r="14.17"/>
+<polyline class="st0" points="222.64,479.54 222.64,449.78 250.99,449.78 250.99,479.54 "/>
+<polyline class="st1" points="237.95,479.72 237.95,483.97 235.68,483.97 235.68,479.72 "/>
+<line class="st1" x1="222.15" y1="479.64" x2="236.18" y2="479.62"/>
+<line class="st1" x1="251.48" y1="479.54" x2="237.45" y2="479.54"/>
+<path class="st0" d="M431.62,501.07H163.65c-6.6,0-12-5.4-12-12V358.58c0-6.6,5.4-12,12-12h267.97c6.6,0,12,5.4,12,12v130.49
+	C443.62,495.67,438.22,501.07,431.62,501.07z"/>
+</svg>
