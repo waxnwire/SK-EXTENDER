@@ -1115,7 +1115,7 @@
 		(path "/52f4191b-ca55-41b4-815a-3d36fc45edb9/e77d68c9-348e-4678-ae5d-9455499f7da8")
 		(sheetname "/clock/")
 		(sheetfile "power.kicad_sch")
-		(attr smd)
+		(attr smd exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -2.7 -2.6)
 			(end -2.7 2.6)
