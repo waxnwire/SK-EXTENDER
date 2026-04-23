@@ -1,0 +1,28 @@
+﻿100uF,"C10,C11,C12,C9",CP_EIA-3528-21_Kemet-B_HandSolder,C16133,4,SK1,Yes
+10k,"R1,R2",R_0603_1608Metric,C25804,2,SK1,Yes
+10k,"RN1,RN2",R_Array_Concave_4x0603,C29718,2,SK1,Yes
+10uF,"C1,C2,C3,C4",CP_EIA-3216-18_Kemet-A_HandSolder,C7171,4,SK1,Yes
+220uF,"C13,C14,C15,C16",CP_EIA-3528-21_Kemet-B_HandSolder,C7200,4,SK1,Yes
+47uF,"C5,C6,C7,C8",CP_EIA-3528-21_Kemet-B_HandSolder,C22036,4,SK1,Yes
+74AHC1G32,U10,SOT-23-5,C7470,1,SK1,Yes
+74HC04,U3,SOIC-14_3.9x8.7mm_P1.27mm,C5590,1,SK1,Yes
+R1LP0408D,"U2,U6",Renesas_SOP-32_11.4x20.75mm_P1.27mm,C6749479,2,SK1,Yes
+CD4052B,"U8,U9",SOIC-16_3.9x9.9mm_P1.27mm,C6521,2,SK1,Yes
+D_Schottky,"D1,D2",D_SMA,C2480,2,SK1,Yes
+toCircuitBending(P24),J2,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1,SK1,Yes
+toMasterBoard(P16),J1,TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal,C591113,1,SK1,Yes
+IC Pins,,1544425-2Headers & Wire Housings CTS 254 BRONZE ETA,C5162636,29,Sk1,Yes
+10k,"RN1,RN2",R_Array_Concave_4x0603,C29718,2,SK5,Yes
+toCircuitBending(P24),J2,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1,SK5,Yes
+toMasterBoard(P16),J1,TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal,C591113,1,SK5,Yes
+IC Pins,,1544425-2Headers & Wire Housings CTS 254 BRONZE ETA,C5162636,28,SK5,Yes
+to_CASIO_Select&Data(24),J4,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal_invertedPadNumbers,C5163571,1,DataSelect,Yes
+RIC11-31S15K7-TH,RE1,RotaryEncoder_Alps_EC11E_Vertical_H20mm_CircularMountingHoles,C470754,1,Display,Yes
+displayBoard_toMB,J3,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,C590863,1,Display,Yes
+to_RAM_CircuitBending,J6,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1,Display,Yes
+MAX7219,U5,SOP-24_7.5x15.4mm_P1.27mm,C6705351,1,MainBoard,Yes
+MC74AC4040,U10,SOIC-16_3.9x9.9mm_P1.27mm,C903983,1,MainBoard,Yes
+R_Potentiometer_Trim,RV1,Potentiometer_Bourns_3266Y_Vertical,C51934181,1,MainBoard,Yes
+to_CASIO(24),J5,TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1,MainBoard,Yes
+to_DisplayBoard,J17,TE_1-84953-8_1x18-1MP_P1.0mm_Horizontal,C590863,1,MainBoard,Yes
+to_RAM(24),J1,TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal_InvertedPadNumbers,C591113,1,MainBoard,Yes
