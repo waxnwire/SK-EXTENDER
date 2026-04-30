@@ -9,5 +9,8 @@ AS6C4008-55PCN,U2,TSOP-II-32_21.0x10.2mm_P1.27mm,C1350078,1
 BQ2201SN-N,U5,SOIC-8_3.9x4.9mm_P1.27mm,C1519147,1
 CD4052B,"U8,U9",SOIC-16_3.9x9.9mm_P1.27mm,C6521,2
 D_Schottky,"D1,D2",D_SMA,C2480,2
-toCircuitBending(P24),J2,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1
-toMasterBoard(P16),J1,TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal,C591113,1
+Conn_01x16_Socket,J1,TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal,,1
+CY62256-70PC,U1,DIP-28_W15.24mm,,1
+Conn_01x10_Socket,J3,PinSocket_1x10_P2.54mm_Vertical,,1
+Conn_01x24_Male,J2,TE_2-84952-4_1x24-1MP_P1.0mm_Horizontal,,1
+Conn_01x08_Socket,J4,PinHeader_1x08_P2.54mm_Vertical,,1
