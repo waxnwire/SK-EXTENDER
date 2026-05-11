@@ -1,3 +1,54 @@
 # SK-EXTENDER
 Extender mod for Casio SK keyboards - Adds 64xRAM, MIDI IO, Octave, Vibratro and Envelope mods
 
+##Features
+
+#RAM Expansion:
+64 Samples - an increase from 1 (on the SK1) or 4 (SK5/8)
+Sample Retention (turn off the Casio, remove the batteries/power supply and the samples stay
+
+#CLOCK Mod:
++/- 1 or 2 octaves from the standard pitch
+CV input - add an LFO or Step Sequencer to create musical vibrato, detuning or weirness
+
+#MIDI IO:
+Full MIDI input and output over the keyboard, mods and program buttons
+Ability to simultaneously send and receive MIDI
+Ability to insert an arpegiator (or whatever) between the keyboard and the sound chip!
+
+#Envelope Mod:
+4 levels of envelope stretching - perfect for shaping timbres or creating ambient pads
+
+#Circuit Bending dupont style patch bay:
+Access to all the bend points in a simple, compact spot
+
+##DIY SKILL LIST
+This is not an entry level DIY project - but it is all inclusive! Some skills you'd need
+* SMD soldering
+* Through hole soldering
+* Desoldering
+* Programming ATMega chips
+* Drilling/cutting/mounting
+* 3D Printing
+
+Programming your Master Board - Burning the Bootload
+
+1. You need 6 of the 8 programming pins to write the bootloader
+Arduino Pin D13 -> Casio SK  Mega Mod SCK
+Arduino Pin D12 -> Casio SK  Mega Mod MISO
+Arduino Pin D11 -> Casio SK  Mega Mod MOSI
+Arduino Pin D10 -> Casio SK  Mega Mod RST
+
+5V and GND too of course.
+
+Turn your Arduino into an ISP programmer
+2. Open Arduino IDE
+3. Open the Example: Arduino as ISP
+4. Upload the Arduino as ISP script to your Arduino
+
+Burn the Bootloader
+5. Set the Board to "ATMega128" (you need to install the MegaCore extension
+6. Set the Programmer to "Arduino as ISP"
+7. Look for "Done burning Bootloader"
+
+Troubleshooting: If you get the error: ATmega128 is 1E 97 02 it means you have the pins incorrect. Double check your wiring
