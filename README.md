@@ -5,7 +5,7 @@ Across 4 PCBs, connected with ribbon cables, this is the the most advanced MOD/C
 
 At the moment this is a 100% DIY project, but if there is enough interest I'll make programmed boards available. Creating this has taken a number of years and hours of time. If you appreciate it, buy me a coffee below
 
-[Donate with PayPal](https://paypal.me)
+[Donate with PayPal](https://www.paypal.com/donate/?business=BCT8AZTJR24HW&no_recurring=1&currency_code=AUD)
 
 
 ## Features
