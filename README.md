@@ -1,5 +1,9 @@
 # SK-EXTENDER
-Extender mod for Casio SK keyboards - Adds 64xRAM, MIDI IO, Octave, Vibratro and Envelope mods
+Extender mod for Casio SK keyboards - Adds 64xRAM, MIDI IO, Octave, Vibratro and Envelope mods.
+
+Across 4 PCBs, connected with ribbon cables, this is the the most advanced MOD/Circuit Bend that is out there for the Casio SK1 SK5 SK8 (and probably works with other related Keyboards).
+
+At the moment this is a 100% DIY project, but if there is enough interest I'll make programmed boards available. Creating this has taken a number of years and hours of time. If you appreciate it, buy me a coffee below
 
 ## Features
 
@@ -33,7 +37,9 @@ This is not an entry level DIY project - but it is all inclusive! Some skills yo
 
 ## Install
 ### Programming
-Programming your Master Board - Burning the Bootload
+Programming your Master Board - 
+
+1 --> Burning the Bootload
 
 1. You need 6 of the 8 programming pins to write the bootloader
 Arduino Pin D13 -> Casio SK  Mega Mod SCK
