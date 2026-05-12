@@ -1,28 +1,28 @@
 # SK-EXTENDER
 Extender mod for Casio SK keyboards - Adds 64xRAM, MIDI IO, Octave, Vibratro and Envelope mods
 
-# Features
+## Features
 
-## RAM Expansion:
+### RAM Expansion:
 64 Samples - an increase from 1 (on the SK1) or 4 (SK5/8)
 Sample Retention (turn off the Casio, remove the batteries/power supply and the samples stay
 
-## CLOCK Mod:
+### CLOCK Mod:
 +/- 1 or 2 octaves from the standard pitch
 CV input - add an LFO or Step Sequencer to create musical vibrato, detuning or weirness
 
-## MIDI IO:
+### MIDI IO:
 Full MIDI input and output over the keyboard, mods and program buttons
 Ability to simultaneously send and receive MIDI
 Ability to insert an arpegiator (or whatever) between the keyboard and the sound chip!
 
-## Envelope Mod:
+### Envelope Mod:
 4 levels of envelope stretching - perfect for shaping timbres or creating ambient pads
 
-## Circuit Bending dupont style patch bay:
+### Circuit Bending dupont style patch bay:
 Access to all the bend points in a simple, compact spot
 
-# DIY SKILL LIST
+## DIY SKILL LIST
 This is not an entry level DIY project - but it is all inclusive! Some skills you'd need
 * SMD soldering
 * Through hole soldering
@@ -31,8 +31,8 @@ This is not an entry level DIY project - but it is all inclusive! Some skills yo
 * Drilling/cutting/mounting
 * 3D Printing
 
-# Install
-## Programming
+## Install
+### Programming
 Programming your Master Board - Burning the Bootload
 
 1. You need 6 of the 8 programming pins to write the bootloader
