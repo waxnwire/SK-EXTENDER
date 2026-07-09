@@ -9568,7 +9568,6 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "a8936bac-1563-4c81-9d27-f64b7cb44c60")
 		(property "Reference" "U1"
 			(at 52.9433 17.78 0)
@@ -9589,7 +9588,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-28_W15.24mm"
-			(at 50.8 45.72 0)
+			(at 69.85 64.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
