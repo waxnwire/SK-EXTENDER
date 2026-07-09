@@ -1,28 +1,35 @@
 # SK-EXTENDER
-Extender mod for Casio SK keyboards - Adds 64xRAM, MIDI IO, Octave, Vibratro and Envelope mods
+Extender mod for Casio SK keyboards - Adds 64xRAM, MIDI IO, Octave, Vibratro and Envelope mods.
 
-##Features
+Across 4 PCBs, connected with ribbon cables, this is the the most advanced MOD/Circuit Bend that is out there for the Casio SK1 SK5 SK8 (and probably works with other related Keyboards).
 
-#RAM Expansion:
+At the moment this is a 100% DIY project, but if there is enough interest I'll make programmed boards available. Creating this has taken a number of years and hours of time. If you appreciate it, buy me a coffee below
+
+[Donate with PayPal](https://www.paypal.com/donate/?business=BCT8AZTJR24HW&no_recurring=1&currency_code=AUD)
+
+
+## Features
+
+### RAM Expansion:
 64 Samples - an increase from 1 (on the SK1) or 4 (SK5/8)
 Sample Retention (turn off the Casio, remove the batteries/power supply and the samples stay
 
-#CLOCK Mod:
+### CLOCK Mod:
 +/- 1 or 2 octaves from the standard pitch
 CV input - add an LFO or Step Sequencer to create musical vibrato, detuning or weirness
 
-#MIDI IO:
+### MIDI IO:
 Full MIDI input and output over the keyboard, mods and program buttons
 Ability to simultaneously send and receive MIDI
 Ability to insert an arpegiator (or whatever) between the keyboard and the sound chip!
 
-#Envelope Mod:
+### Envelope Mod:
 4 levels of envelope stretching - perfect for shaping timbres or creating ambient pads
 
-#Circuit Bending dupont style patch bay:
+### Circuit Bending dupont style patch bay:
 Access to all the bend points in a simple, compact spot
 
-##DIY SKILL LIST
+## DIY SKILL LIST
 This is not an entry level DIY project - but it is all inclusive! Some skills you'd need
 * SMD soldering
 * Through hole soldering
@@ -31,7 +38,11 @@ This is not an entry level DIY project - but it is all inclusive! Some skills yo
 * Drilling/cutting/mounting
 * 3D Printing
 
-Programming your Master Board - Burning the Bootload
+## Install
+### Programming
+Programming your Master Board - 
+
+1 --> Burning the Bootload
 
 1. You need 6 of the 8 programming pins to write the bootloader
 Arduino Pin D13 -> Casio SK  Mega Mod SCK
