@@ -10,19 +10,12 @@ When detected, prints:
 
 PORT PIN -> SYSTEM NAME
 
-PORT A
-PA0-PA7  = DL0-DL7
-
-PORT C
-PC0-PC3  = SL8-SL11
-PC4-PC7  = DLC4-DLC7
-
-PORT F
-PF0-PF7  = SL0-SL7
+PORT A C & F are pins 1-24 on the Circuit Bending pins
 
 ========================================================
 */
 
+unsigned long lastReport = 0;
 
 struct TestPin
 {
@@ -30,7 +23,9 @@ struct TestPin
     volatile uint8_t* pinReg;
     uint8_t mask;
     const char* signalName;
-    bool lastState;
+
+    bool lastState = false;
+    bool tested = false;
 };
 
 
@@ -116,7 +111,7 @@ void scanPins()
             Serial.print(pins[i].portPin);
             Serial.print("  ->  ");
             Serial.println(pins[i].signalName);
-
+            pins[i].tested = true;
             delay(20);   // debounce
         }
 
@@ -146,10 +141,42 @@ void setup()
     setupInputs();
 }
 
+void printUntestedPins()
+{
+    bool first = true;
+
+    Serial.print("Untested pins: ");
+
+    for (uint8_t i = 0; i < NUM_PINS; i++)
+    {
+        if (!pins[i].tested)
+        {
+            if (!first)
+                Serial.print(", ");
+
+            Serial.print(pins[i].signalName);
+
+            first = false;
+        }
+    }
+
+    if (first)
+    {
+        Serial.print("None");
+    }
+
+    Serial.println();
+}
 
 // -------------------------------------------------------
 
 void loop()
 {
     scanPins();
+
+    if (millis() - lastReport >= 10000)
+    {
+        printUntestedPins();
+        lastReport = millis();
+    }
 }
