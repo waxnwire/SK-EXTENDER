@@ -193,6 +193,35 @@ void scanMatrixNotes()
     previousDataState   = dataState;
 }
 */
+void setupPortF() {
+  // Disable interrupts to ensure the two writes are consecutive
+  uint8_t sreg = SREG;
+  cli();
+  MCUCSR |= (1 << JTD);
+  MCUCSR |= (1 << JTD);  // must write twice within 4 cycles
+  SREG = sreg;
+
+  // Configure PF as input with no pull-ups
+  DDRF = 0x00;
+  PORTF = 0x00;
+
+  delay(50); // let lines settle
+  Serial.println("--- PORTF & system status ---");
+  Serial.print("MCUCR = ");
+  Serial.println(MCUCR, BIN);
+
+
+  Serial.print("DDRF = "); Serial.println(DDRF, BIN);
+  Serial.print("PORTF = "); Serial.println(PORTF, BIN);
+  Serial.print("PINF = "); Serial.println(PINF, BIN);
+  Serial.println("=== SINGLE PIN DEBUG START ===");
+  Serial.print("ASSR=");
+  Serial.println(ASSR, BIN);
+
+  Serial.print("TCCR2=");
+  Serial.println(TCCR2, BIN);
+
+}
 void setup()
 {
     Serial.begin(115200);
@@ -204,8 +233,7 @@ void setup()
 
 
     // Select inputs
-    DDRF = 0x00; // PF0-7 = Select Lines S0-7 (INPUTS from Casio)
-    PORTF = 0x00; // pull-down
+    setupPortF();
 
     // data input from keyboard
     DDRA = 0x00; 
