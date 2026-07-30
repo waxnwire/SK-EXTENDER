@@ -10,20 +10,20 @@ When detected, prints:
 
 PORT PIN -> SYSTEM NAME
 
-PORT B
-PB2-PB7  = ADD5-0
-PB0 = WRITE ENABLE
+PORT A
+PA0-PA7  = DL0-DL7
 
-PORT G
-PG0 - Env INH
-PG1 - EnvA
-PG2 - EnvB
+PORT C
+PC0-PC3  = SL8-SL11
+PC4-PC7  = DLC4-DLC7
+
+PORT F
+PF0-PF7  = SL0-SL7
 
 ========================================================
 */
 
 unsigned long lastReport = 0;
-
 
 struct TestPin
 {
@@ -43,19 +43,38 @@ struct TestPin
 
 TestPin pins[] =
 {
-    // PORT B - RAM LINES
-    {"PB2", &PINB, (1<<PB2), "ADD5", false},
-    {"PB3", &PINB, (1<<PB3), "ADD4", false},
-    {"PB4", &PINB, (1<<PB4), "ADD3", false},
-    {"PB5", &PINB, (1<<PB5), "ADD2", false},
-    {"PB6", &PINB, (1<<PB6), "ADD1", false},
-    {"PB7", &PINB, (1<<PB7), "ADD0", false},
-    {"PB0", &PINB, (1<<PB0), "WE", false},
+    // PORT A - Data Lines
+    {"PA0", &PINA, (1<<PA0), "P9", false},
+    {"PA1", &PINA, (1<<PA1), "P10", false},
+    {"PA2", &PINA, (1<<PA2), "P11", false},
+    {"PA3", &PINA, (1<<PA3), "P12", false},
+    {"PA4", &PINA, (1<<PA4), "P13", false},
+    {"PA5", &PINA, (1<<PA5), "P14", false},
+    {"PA6", &PINA, (1<<PA6), "P15", false},
+    {"PA7", &PINA, (1<<PA7), "P16", false},
 
-    // PORT G - RAM LINES
-    {"PG0", &PING, (1<<PG0), "ENV INH", false},
-    {"PG1", &PING, (1<<PG1), "ENV A", false},
-    {"PG2", &PING, (1<<PG2), "ENV B", false}
+
+    // PORT C
+    {"PC0", &PINC, (1<<PC0), "P24", false},
+    {"PC1", &PINC, (1<<PC1), "P23", false},
+    {"PC2", &PINC, (1<<PC2), "P22", false},
+    {"PC3", &PINC, (1<<PC3), "P21", false},
+
+    {"PC4", &PINC, (1<<PC4), "P20", false},
+    {"PC5", &PINC, (1<<PC5), "P19", false},
+    {"PC6", &PINC, (1<<PC6), "P18", false},
+    {"PC7", &PINC, (1<<PC7), "P17", false},
+
+
+    // PORT F - Select Lines
+    {"PF0", &PINF, (1<<PF0), "P1", false},
+    {"PF1", &PINF, (1<<PF1), "P2", false},
+    {"PF2", &PINF, (1<<PF2), "P3", false},
+    {"PF3", &PINF, (1<<PF3), "P4", false},
+    {"PF4", &PINF, (1<<PF4), "P5", false},
+    {"PF5", &PINF, (1<<PF5), "P6", false},
+    {"PF6", &PINF, (1<<PF6), "P7", false},
+    {"PF7", &PINF, (1<<PF7), "P8", false}
 };
 
 
@@ -68,15 +87,17 @@ void setupInputs()
 {
     // All inputs
 
-    DDRB = 0x00;
-    DDRG = 0x00;
+    DDRA = 0x00;
+    DDRC = 0x00;
+    DDRF = 0x00;
 
 
     // Disable internal pull-ups
     // External pull-downs should hold LOW
 
-    PORTB = 0x00;
-    PORTG = 0x00;
+    PORTA = 0x00;
+    PORTC = 0x00;
+    PORTF = 0x00;
 }
 
 
@@ -118,7 +139,8 @@ void setup()
 
     Serial.println();
     Serial.println("==============================");
-    Serial.println("ATmega128 BREAKOUT BOARD INPUT TEST");
+    Serial.println("ATmega128 BREAKOUT BOARDS INPUT TEST");
+    Serial.println("TESTS THE PINS ON THE SELECT AND DATA BOARD");
     Serial.println("==============================");
 
     Serial.println("Touch test lead HIGH to a pin");
@@ -128,7 +150,8 @@ void setup()
     setupInputs();
 }
 
-void printUntestedPins(){
+void printUntestedPins()
+{
     bool first = true;
 
     Serial.print("Untested pins: ");

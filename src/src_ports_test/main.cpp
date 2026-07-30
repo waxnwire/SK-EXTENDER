@@ -43,48 +43,48 @@ TestPin pins[] =
 {
 
     // PORT A
-    {"PA0", &PINA, (1<<PA0)},
-    {"PA1", &PINA, (1<<PA1)},
-    {"PA2", &PINA, (1<<PA2)},
-    {"PA3", &PINA, (1<<PA3)},
-    {"PA4", &PINA, (1<<PA4)},
-    {"PA5", &PINA, (1<<PA5)},
-    {"PA6", &PINA, (1<<PA6)},
-    {"PA7", &PINA, (1<<PA7)},
+    {"PA0 DATA1 ", &PINA, (1<<PA0)},
+    {"PA1 DATA2 ", &PINA, (1<<PA1)},
+    {"PA2 DATA3 ", &PINA, (1<<PA2)},
+    {"PA3 DATA4 ", &PINA, (1<<PA3)},
+    {"PA4 DATA5 ", &PINA, (1<<PA4)},
+    {"PA5 DATA6 ", &PINA, (1<<PA5)},
+    {"PA6 DATA7 ", &PINA, (1<<PA6)},
+    {"PA7 DATA8 ", &PINA, (1<<PA7)},
 
 
     // PORT B
     {"PB0 WRITE", &PINB, (1<<PB0)},
 
-    {"PB2", &PINB, (1<<PB2)},
-    {"PB3", &PINB, (1<<PB3)},
-    {"PB4", &PINB, (1<<PB4)},
-    {"PB5", &PINB, (1<<PB5)},
-    {"PB6", &PINB, (1<<PB6)},
-    {"PB7", &PINB, (1<<PB7)},
+    {"PB2 RAM ADDRESS 1", &PINB, (1<<PB2)},
+    {"PB3 RAM ADDRESS 2", &PINB, (1<<PB3)},
+    {"PB4 RAM ADDRESS 3", &PINB, (1<<PB4)},
+    {"PB5 RAM ADDRESS 4", &PINB, (1<<PB5)},
+    {"PB6 RAM ADDRESS 5 [SK1 only]", &PINB, (1<<PB6)},
+    {"PB7 RAM ADDRESS 6 [SK1 only]", &PINB, (1<<PB7)},
 
 
     // PORT C
-    {"PC0 S8", &PINC, (1<<PC0)},
-    {"PC1 S9", &PINC, (1<<PC1)},
-    {"PC2 S10", &PINC, (1<<PC2)},
-    {"PC3 S11", &PINC, (1<<PC3)},
+    {"PC0 SELECT8", &PINC, (1<<PC0)},
+    {"PC1 SELECT9", &PINC, (1<<PC1)},
+    {"PC2 SELECT10", &PINC, (1<<PC2)},
+    {"PC3 SELECT11", &PINC, (1<<PC3)},
 
-    {"PC4 CPU_D4", &PINC, (1<<PC4)},
-    {"PC5 CPU_D5", &PINC, (1<<PC5)},
-    {"PC6 CPU_D6", &PINC, (1<<PC6)},
-    {"PC7 CPU_D7", &PINC, (1<<PC7)},
+    {"PC4 CPU_DATA4", &PINC, (1<<PC4)},
+    {"PC5 CPU_DATA5", &PINC, (1<<PC5)},
+    {"PC6 CPU_DATA6", &PINC, (1<<PC6)},
+    {"PC7 CPU_DATA7", &PINC, (1<<PC7)},
 
 
     // PORT F
-    {"PF0 S0", &PINF, (1<<PF0)},
-    {"PF1 S1", &PINF, (1<<PF1)},
-    {"PF2 S2", &PINF, (1<<PF2)},
-    {"PF3 S3", &PINF, (1<<PF3)},
-    {"PF4 S4", &PINF, (1<<PF4)},
-    {"PF5 S5", &PINF, (1<<PF5)},
-    {"PF6 S6", &PINF, (1<<PF6)},
-    {"PF7 S7", &PINF, (1<<PF7)}
+    {"PF0 SELECT0", &PINF, (1<<PF0)},
+    {"PF1 SELECT1", &PINF, (1<<PF1)},
+    {"PF2 SELECT2", &PINF, (1<<PF2)},
+    {"PF3 SELECT3", &PINF, (1<<PF3)},
+    {"PF4 SELECT4", &PINF, (1<<PF4)},
+    {"PF5 SELECT5", &PINF, (1<<PF5)},
+    {"PF6 SELECT6", &PINF, (1<<PF6)},
+    {"PF7 SELECT7", &PINF, (1<<PF7)}
 
 };
 
@@ -175,7 +175,7 @@ void setup()
 
     Serial.println();
     Serial.println("==============================");
-    Serial.println("ATmega128 RAM LINE TEST");
+    Serial.println("ATmega128 TEST");
     Serial.println("==============================");
 
 

@@ -65,13 +65,16 @@ void setup()
 {
     Serial.begin(115200);
 
-    DDRA = 0x00;
+    // Select inputs
     DDRF = 0x00;
-    DDRC &= 0xF0;
-
-    PORTA = 0x00;
     PORTF = 0x00;
-    PORTC &= 0xF0;
+
+    // data out from keyboard
+    DDRA = 0x00; 
+    PORTA = 0x00;
+    // Data outputs to cpu
+    DDRC = 0xFF;
+    PORTC = 0x00;
 
     Serial.println();
     Serial.println("Short Pulse Detector");
@@ -84,6 +87,15 @@ void setup()
 
 void loop()
 {
+    // Read select lines
+    // Read data lines from keyboard
+    uint8_t data = PINA & (0b1111 << 4); // Mask out everything except bits 4-7
+
+    // Clear PC4..PC7 before writing
+    PORTC &= ~(0b1111 << 4);
+
+    // Write the bits to PC4..PC7
+    PORTC |= data;
     uint32_t now = micros();
 
     for(uint8_t i=0;i<NUM_PINS;i++)

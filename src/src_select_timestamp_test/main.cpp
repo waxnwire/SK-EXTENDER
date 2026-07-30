@@ -39,11 +39,12 @@ uint32_t startTime = 0;
 int8_t getActiveSelect()
 {
     // PF0-7
-
     uint8_t pf = PINF;
-
-    for (uint8_t i = 0; i < 8; i++)
-    {
+    if (pf & (pf - 1)){
+    // More than one bit is HIGH
+        return -2;
+    }
+    for (uint8_t i = 0; i < 8; i++){
         if (pf & (1 << i))
             return i;
     }
@@ -52,8 +53,7 @@ int8_t getActiveSelect()
 
     uint8_t pc = PINC;
 
-    for (uint8_t i = 0; i < 4; i++)
-    {
+    for (uint8_t i = 0; i < 4; i++){
         if (pc & (1 << i))
             return i + 8;
     }
@@ -117,8 +117,7 @@ void loop()
 
     if (s != currentSelect)
     {
-        if (currentSelect != -1)
-        {
+        if (currentSelect != -1 && currentSelect != -2){
             events[eventCount].select = currentSelect;
             events[eventCount].duration = micros() - startTime;
 
@@ -127,9 +126,16 @@ void loop()
             if (eventCount >= MAX_EVENTS)
             {
                 printEvents();
-
+                delay(1000);
                 eventCount = 0;
             }
+        }else{
+            // If currentSelect is -1 (no select line active) or -2 (multiple select lines active)
+            events[eventCount].select = PINF; // Store the raw value of PINF for debugging
+            events[eventCount].duration = micros() - startTime;
+            Serial.print("Invalid select state: ");
+            Serial.print(currentSelect);
+            eventCount++;
         }
 
         currentSelect = s;

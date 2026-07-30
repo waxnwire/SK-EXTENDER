@@ -4,9 +4,9 @@
  * PA0-7 = Data Lines
  * PB0 - RAM_Write Enables
  * PB1 = SCK
- * PB2-7 = RAM Address Lines
+ * PB2-7 = RAM Address Lines 
  * PC0-3 = Select Lines S8-11 
- * PC4-7 = Data Lines (TO CPU 4-7)
+ * PC4-7 = Data Lines (TO CPU 4-7) OUT
  * PD0&1 = empty
  * PD2 = RX & PD3 = TX for MIDI
  * PD4 = empty
