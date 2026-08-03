@@ -193,6 +193,7 @@ void scanMatrixNotes()
     previousDataState   = dataState;
 }
 */
+
 void setupPortF() {
   // Disable interrupts to ensure the two writes are consecutive
   uint8_t sreg = SREG;
@@ -207,7 +208,9 @@ void setupPortF() {
 
   delay(50); // let lines settle
   Serial.println("--- PORTF & system status ---");
-  Serial.print("MCUCR = ");
+  Serial.print("MCUCSR = ");
+  Serial.println(MCUCSR, BIN);
+  Serial.print("MCUCR  = ");
   Serial.println(MCUCR, BIN);
 
 
@@ -215,12 +218,42 @@ void setupPortF() {
   Serial.print("PORTF = "); Serial.println(PORTF, BIN);
   Serial.print("PINF = "); Serial.println(PINF, BIN);
   Serial.println("=== SINGLE PIN DEBUG START ===");
+  Serial.print("JTD bit = ");
+  Serial.println((MCUCSR & (1 << JTD)) ? "SET" : "CLEAR");
   Serial.print("ASSR=");
   Serial.println(ASSR, BIN);
 
   Serial.print("TCCR2=");
   Serial.println(TCCR2, BIN);
 
+}
+void setupPorts(){
+   /*
+    * PORT SETUP - SELECT LINES (READ)
+    * PA0-7 = Data Lines (0-3 CC [read & write]/ 4-7 notes [read & write if keyboardDataLineActive is FALSE, read only if TRUE])
+    * PC0-3 = Select 8-11 (read only)
+    * PF0-7 = Select 0-7 (read only)
+    * PC4-7 = Data CPU 4-7 (DATA OUT to CPU)
+    */ 
+  setupPortF();
+  // PORTA is input for data lines
+  DDRA = 0x00;
+  PORTA = 0x00;  // no pull-ups
+
+  DDRC = 0b11110000; // Set PC4-PC7 as outputs for data lines to CPU, PC0-PC3 as inputs for select lines 8-11
+  PORTC = 0b00000000; // No pull-ups on PC0-PC3, outputs low on PC4-PC7
+  DDRC |= 0b11110000; // Configure PC4..PC7 as outputs
+  /*
+   * MIDI SETUP
+  */
+  DDRD |= (1 << PD3); // Set PD3 (TX) as output
+  DDRD &= ~(1 << PD2); // Set PD2 (RX) as input
+  //PORTD |= (1 << PD2); // Enable pull-up resistor on PD2 (RX)
+  //PORTD &= ~(1 << PD3); // Ensure PD3 (TX) is low
+  //UCSR1B = (1 << RXEN1) | (1 << TXEN1);  // Enable RX, TX
+
+  Serial1.begin(31250);
+  Serial.println("MIDI Serial started");
 }
 void setup()
 {
@@ -229,18 +262,14 @@ void setup()
     Serial.println();
     Serial.println("==========================");
     Serial.println("CASIO SK DUPLICATE DATA LINES");
+    Serial.println("INCLUDES DEBUGGING");
+    Serial.println("lines - prints 30 select & data lines to serial");
+    Serial.println("scale - plays a chromatic scale on the keyboard & midi");
     Serial.println("==========================");
 
 
     // Select inputs
-    setupPortF();
-
-    // data input from keyboard
-    DDRA = 0x00; 
-    PORTA = 0x00; // pull-down
-    // Data outputs to cpu
-    DDRC = 0xFF;
-    PORTC = 0x00;
+    setupPorts();
 
     Serial.println("Starting in 0.5 SECS...");
     delay(500);

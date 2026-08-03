@@ -2,4 +2,4 @@
 
 void debugSetup();
 void debugLoop();
-uint8_t getSelectLine();
+int8_t getSelectLine();

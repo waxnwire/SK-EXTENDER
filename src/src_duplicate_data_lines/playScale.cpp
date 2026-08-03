@@ -5,6 +5,8 @@
 // Keyboard definition
 // -------------------------------------------------------
 
+int duration = 3000; // Duration of each note in milliseconds
+
 struct Key
 {
     uint8_t select;
@@ -80,6 +82,24 @@ sizeof(keys) / sizeof(keys[0]);
 void releaseData(){
     PORTC = 0x00;
 }
+void midiSend(uint8_t status, uint8_t data1, uint8_t data2)
+{
+    Serial1.write(status);
+    Serial1.write(data1);
+    Serial1.write(data2);
+}
+
+
+void noteOn(uint8_t note)
+{
+    midiSend(0x90, note, 100);
+}
+
+
+void noteOff(uint8_t note)
+{
+    midiSend(0x80, note, 0);
+}
 void pressKey(uint8_t select, uint8_t data){
     uint8_t selects = PINF & 0xFF;
 
@@ -92,5 +112,60 @@ void pressKey(uint8_t select, uint8_t data){
     else
     {
         PORTC &= ~(1 << data);
+    }
+}
+void playKey(Key &key)
+{
+    Serial.println("----------------");
+    Serial.print("Playing ");
+    Serial.println(key.name);
+
+    Serial.print("Select S");
+    Serial.println(key.select);
+
+    Serial.print("Data DL");
+    Serial.println(key.data);
+
+    Serial.print("MIDI ");
+    Serial.println(key.midi);
+
+
+    noteOn(key.midi);
+
+
+    unsigned long start = millis();
+
+
+    while (millis() - start < duration)
+    {
+        pressKey(key.select, key.data);
+    }
+
+
+    noteOff(key.midi);
+
+    releaseData();
+
+    delay(100);
+}
+
+// Change Instrument
+void changeInstrument(uint8_t instrument)
+{
+    Serial.print("Changing instrument to ");
+    Serial.println(instrument);
+
+}
+void playScale(){
+    Serial.println();
+    Serial.println("==========================");
+    Serial.println("PLAYING CHROMATIC SCALE");
+    Serial.println("==========================");
+
+    Serial.println("Starting in 2 seconds...");
+    delay(2000);
+    for(uint8_t i=0;i<NUM_KEYS;i++)
+    {
+        playKey(keys[i]);
     }
 }
