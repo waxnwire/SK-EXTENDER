@@ -13,6 +13,20 @@
 #include "debug.h"
 
 uint8_t casioModel = 1; // 1=SK1, 5=SK5, 8=SK8 --> this is for mapping the buttons
+void setCasioModel(uint8_t model){
+  casioModel = model;
+}
+
+struct matrixEvent {
+  int selectLine;
+  uint8_t dataByte;
+  uint16_t selectByte;
+  uint32_t duration; // in microseconds
+};
+int numberOfEvents = 50;
+matrixEvent eventBuffer[50];
+uint8_t eventBufferIndex = 0;
+
 int noteSelectListInt[32] = {
   0,0,0,0,
   1,1,1,1,
@@ -37,7 +51,7 @@ int noteDataListInt[32] = {
 byte activeDataMasks[12]; // if there is a byte here, then it needs to be written for the select line (0-11); //CURRENTLY NOT USED???
 byte previousDataByte[12];
 unsigned long lastSelectChangeTime = 0;  // global or static
-const unsigned long SELECT_DEBOUNCE_US = 10; // 70 µs debounce
+const unsigned long SELECT_DEBOUNCE_US = 1; // 70 µs debounce
 
 bool noteOnOff[8][4]; // true if note is being played by the keyboard
 
@@ -73,6 +87,20 @@ void handleCC(byte ccNumber, byte ccValue);
 void handlePC(byte programNumber);
 void printPorts();
 
+void printEventBuffer(){
+  Serial.println("=== EVENT BUFFER ===");
+  for(int i=0;i<numberOfEvents;i++){
+    Serial.print("Event "); Serial.print(i); Serial.print(": ");
+    Serial.print("Select Line: "); Serial.print(eventBuffer[i].selectLine); Serial.print(", ");
+    Serial.print("Select Byte: "); Serial.print(eventBuffer[i].selectByte, BIN); Serial.print(", ");
+    Serial.print("Data Byte: "); Serial.print(eventBuffer[i].dataByte, BIN); Serial.print(", ");
+    Serial.print("Duration: "); Serial.println(eventBuffer[i].duration);
+  }
+  eventBufferIndex = 0; // reset index after printing
+  setPrintSelectAndDataLines(false);
+  setPrintSelectLines(false);
+}
+
 void setupPorts(){
   for (int i=0;i<12;i++){
     activeDataMasks[i]=0;
@@ -80,11 +108,18 @@ void setupPorts(){
   /*
    * PORT SETUP - SELECT LINES (READ)
   */
-  //PORT C 0-3 is input for select lines 8-11
-  DDRC = 0x00; // PORT C as input
-  PORTC = 0x00;  // no pull-ups
+  setupPortF(); // SELECT LINES 0-7
+  // Configure PC0-PC3 as inputs (SELECT LINES 8-11)
+  DDRC &= 0b00001111;
 
-  setupPortF();
+  // Configure PC4-PC7 as outputs (DATA to CPU)
+  DDRC |= 0b11110000;
+
+  // Disable pullups on PC0-PC3
+  PORTC &= 0b00001111;
+
+  // Set PC4-PC7 LOW
+  PORTC &= 0b00001111;
   /*
    * PORT SETUP - DATA LINES (READ & WRITE)
   */
@@ -141,10 +176,8 @@ void setupPortF() {
 
 bool selectLinesChanged() {
   /* returns TRUE and changes currentSelectByte */
-  static uint16_t currentSelectByte = 0;
-  bool result;
-  uint8_t currentPF = PINF;       // Select 0–7
-  //Serial.print("PINF: "); Serial.println(currentPF,BIN);
+  //static uint16_t currentSelectByte = 0;
+  uint8_t currentPF = PINF;       // Select 0–7  
   uint8_t currentPC = PINC;          // read PORTC 0-3 for Select 8-11
   currentPC = currentPC & 0b00001111; // mask
   uint16_t newSelectByte = currentPF | (currentPC << 8); // combine into 12-bit number
@@ -156,30 +189,75 @@ bool selectLinesChanged() {
   //Debounce: ignore if change happened too soon after last one
   unsigned long now = micros();
   if (now - lastSelectChangeTime < SELECT_DEBOUNCE_US) {
+    Serial.println("bounce: ");
+    Serial.println(newSelectByte,BIN);
     return false; // ignore bounce
   }
-  lastSelectChangeTime = now;
-  
-  if (newSelectByte == 0b0 || (newSelectByte & (newSelectByte - 1)) != 0b0) {
-    /* Select Line is 0 or is a pulse */
+  if (newSelectByte == 0b0) {
+    /* Select Line is 0 */
     // set any HIGH DATA Lines to LOW
     //DDRA = 0x0F;  // set PORTA0-3 (data) to output
     //PORTA = 0x00; // set all data lines low as this is a pulse/break
-    //PORTE &= ~0b00111100;   // clears bits 2,3,4,5
-    //Serial.println("select line error (pulse or zero)");
+    //Serial.println("select line error (zero)");
+    if(printSelectLines()){
+      eventBuffer[eventBufferIndex].selectLine = -1; // error
+      eventBuffer[eventBufferIndex].selectByte = newSelectByte;
+      DDRA = 0x00; // set port A to input
+      eventBuffer[eventBufferIndex].dataByte = PINA;
+      eventBuffer[eventBufferIndex].duration = now - lastSelectChangeTime;
+      eventBufferIndex++;
+      if(eventBufferIndex >= numberOfEvents){
+        eventBufferIndex = 0;
+        printEventBuffer();
+      }
+    }
+    currentSelectByte = newSelectByte;
+    return false;
+  }
+  if ((newSelectByte & (newSelectByte-1)) != 0b0) {
+    /* Multiple High Select Lines */
+    // set any HIGH DATA Lines to LOW
+    //DDRA = 0x0F;  // set PORTA0-3 (data) to output
+    //PORTA = 0x00; // set all data lines low as this is a pulse/break
+    //Serial.print("select line error (pulse):");
+    //Serial.println(PINF);
+    if(printSelectLines()){
+      eventBuffer[eventBufferIndex].selectLine = -2; // error
+      eventBuffer[eventBufferIndex].selectByte = newSelectByte;
+      eventBuffer[eventBufferIndex].dataByte = PINA;
+      eventBuffer[eventBufferIndex].duration = now - lastSelectChangeTime;
+      eventBufferIndex++;
+      if(eventBufferIndex >= numberOfEvents){
+        eventBufferIndex = 0;
+        printEventBuffer();
+      }
+    }
+    currentSelectByte = newSelectByte;
     return false;
   }
 
   currentSelectByte = newSelectByte;
   currentSelectLine = __builtin_ctz(currentSelectByte); // calculates the current Select Line that is high
   //Serial.print("selectLine: "); Serial.println(currentSelectLine);
-
+  if(printSelectLines()){
+    eventBuffer[eventBufferIndex].selectLine = currentSelectLine;
+    eventBuffer[eventBufferIndex].selectByte = newSelectByte;
+    eventBuffer[eventBufferIndex].dataByte = PINA;
+    eventBuffer[eventBufferIndex].duration = now - lastSelectChangeTime;
+    eventBufferIndex++;
+    if(eventBufferIndex >= numberOfEvents){
+      eventBufferIndex = 0;
+      printEventBuffer();
+    }
+  }
+  lastSelectChangeTime = now;
   return true;
 }
 
 void readMatrix(int s, int d){
-  if(printButtonPress())
-  Serial.print("d: ");  Serial.print(d);  Serial.print("  s: ");  Serial.println(s);
+  if(printButtonPress()){
+    Serial.print("d: ");  Serial.print(d);  Serial.print("  s: ");  Serial.println(s);
+  }
   // data and select lines
   switch(d){
     case 0: // data line 0
@@ -942,9 +1020,9 @@ void readMatrix(int s, int d){
       }
     }
     if(s==9){
-      if(casioModel==1){
+      if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK1: power off");
+          Serial.println("SK5/8: power off");
         }
         writeMIDIProgram(MODE_POWER_OFF);
       }
@@ -1016,7 +1094,6 @@ void readDataLines(){
     while (diff) {
         uint8_t bitIndex = __builtin_ctz(diff); // index of lowest changed bit
         bool wentHigh = (currentDataByte >> bitIndex) & 1;
-
         if (wentHigh) {
             // Bit went 0 -> 1
             if(currentSelectLine <= 7 && bitIndex>3){
@@ -1289,4 +1366,11 @@ void printPorts() {
   Serial.println("PINF = "); Serial.println(PINF, BIN);
   //Serial.print("PING = "); Serial.println(PING, BIN);
   Serial.println("-------------------");
-} 
+}
+
+void playNote(int note, bool onOff){
+  if(onOff)
+    storeDataBitOn(noteSelectListInt[note],noteDataListInt[note]);
+  if(!onOff)
+      storeDataBitOff(noteSelectListInt[note],noteDataListInt[note]);
+}

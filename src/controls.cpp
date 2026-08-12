@@ -51,23 +51,30 @@ void initButtons(){
   Serial.println("initButtons");
 }
 
-// Handle rotary encoder input with speed-based acceleration
 void handleEncoder() {
-  encoderStep = 0;
-  bool clk = ENCODER_CLK_READ;   // Read once
-  bool dt  = ENCODER_DT_READ;    // Read once
+    bool clk = ENCODER_CLK_READ;
+    bool dt  = ENCODER_DT_READ;
 
-  if (clk != lastClk) {
-    if(dt != clk){
-      encoderStep=-1;
-      Serial.println("ccw");
-    }else {
-      encoderStep=1;
-      Serial.println("cw");
+    if (clk != lastClk) {
+
+        if (clk == HIGH) {  // rising edge only
+
+            Serial.print("CLK=");
+            Serial.print(clk);
+            Serial.print(" DT=");
+            Serial.println(dt);
+
+            if (dt == HIGH) {
+                Serial.println("CW");
+                receiveEncoderChange(1);
+            } else {
+                Serial.println("CCW");
+                receiveEncoderChange(-1);
+            }
+        }
+
+        lastClk = clk;
     }
-    receiveEncoderChange(encoderStep);
-    lastClk = clk;
-  }
 }
 
 // Handle button press using millis() instead of delay()

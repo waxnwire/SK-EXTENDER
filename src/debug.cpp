@@ -1,12 +1,39 @@
 #include <Arduino.h>
 #include "debug.h"
+#include "midiControl.h"
+/*
+ * ATMEGA128
+ * PORTS
+ * PA0-7 = Data Lines (0-3 CC [read & write]/ 4-7 notes [read & write if keyboardDataLineActive is FALSE, read only if TRUE])
+ * PC0-3 = Select 8-11 (read only )
+ * PF0-7 = Select 0-7 (read only)
+ * PC4-7 = Data CPU 4-7 (write only if keyboardDataLineActive is TRUE )
+*/
 
 char debugBuffer[32];
 uint8_t debugBufferIndex = 0;
+int scaleTimer = 0;
+int scaleDuration = 1000;
+uint8_t scaleCounter=0;
 // Previous state of the Select Lines
 
 //Debugging variables
-bool buttonPress, noteChange, midiIn, midiOut, selectLines, selectAndDataLines = false;
+bool buttonPress, noteChange, midiIn, midiOut, selectLines, selectAndDataLines, playScale = false;
+bool printPORTA, printPORTC, printPORTF = false;
+
+void print12Bits(uint16_t value)
+{
+    for (int8_t i = 11; i >= 0; i--)
+    {
+        Serial.print((value >> i) & 1);
+    }
+}
+void print8Bits(uint8_t value){
+    for (int8_t i = 7; i >= 0; i--)
+    {
+        Serial.print((value >> i) & 1);
+    }
+}
 
 bool printButtonPress() {
     // Implement your button press printing logic here
@@ -33,17 +60,54 @@ bool printSelectAndDataLines() {
     return selectAndDataLines; // Placeholder return value
 }
 
+void setPrintButtonPress(bool value) {
+    buttonPress = value;
+}
+void setPrintNotes(bool value) {
+    noteChange = value;
+}
+void setPrintMidiIn(bool value) {
+    midiIn = value;
+}
+void setPrintMIDIout(bool value) {
+    midiOut = value;
+}
+void setPrintSelectLines(bool value) {
+    selectLines = value;
+}
+void setPrintSelectAndDataLines(bool value) {
+    selectAndDataLines = value;
+}
 void manageDebugInput() {
-    Serial.println("Received: " + String(debugBuffer));
+    //Serial.println("Received: " + String(debugBuffer));
     // Add your command handling logic here
     if (strcmp(debugBuffer, "test") == 0) {
         Serial.println("Test command executed.");
     } else if (strcmp(debugBuffer, "status") == 0) {
         Serial.println("Status: All systems operational.");
-    } else if (strcmp(debugBuffer, "lines") == 0) {
-        //selectAndDataLines();
+    } else if(strcmp(debugBuffer, "portc") == 0){
+        Serial.print("PORTC: ");
+        print8Bits(PINC);
+    }else if(strcmp(debugBuffer, "portf") == 0){
+        Serial.print("PORTF: ");
+        print8Bits(PINF);
+    }else if(strcmp(debugBuffer, "porta") == 0){
+        Serial.print("PORTA: ");
+        print8Bits(PINA);
+    }else if(strcmp(debugBuffer, "portcl") == 0){
+        printPORTC = !printPORTC;
+    }else if(strcmp(debugBuffer, "portfl") == 0){
+        printPORTF = !printPORTF;
+    }else if(strcmp(debugBuffer, "portal") == 0){
+        printPORTA = !printPORTA;
+    }else if (strcmp(debugBuffer, "select") == 0) {
+        selectLines = !selectLines; // Toggle the select line debug flag
+    } else if (strcmp(debugBuffer, "selectdata") == 0) {
+        selectAndDataLines = !selectAndDataLines; // Toggle the select and data line debug flag
     } else if (strcmp(debugBuffer, "scale") == 0) {
-        //playScale();
+        Serial.println("starting a scale");
+        scaleTimer = micros();
+        playScale = !playScale;
     } else if(strcmp(debugBuffer, "button") == 0) {
         buttonPress = !buttonPress; // Toggle the button press debug flag
     } else if(strcmp(debugBuffer, "note") == 0) {
@@ -67,4 +131,32 @@ void debugLoop() {
             }
         }
     }
+    if(printPORTA){
+        Serial.print("port A: ");
+        print8Bits(PINA);
+        Serial.println();
+    }
+    if(printPORTC){
+        Serial.print("port C:");
+        print8Bits(PINC);
+        Serial.println();
+    }
+    if(printPORTF){
+        Serial.print("port F:");
+        print8Bits(PINF);
+        Serial.println();
+    }
+    if(playScale){
+        int timeNow = micros() - scaleTimer;
+        if(scaleTimer>scaleDuration){
+            //set not to off and progress to the next tone
+            playNote(scaleCounter,false);
+            scaleCounter++;
+            Serial.print("playing note: ");
+            Serial.println(scaleCounter);   
+            playNote(scaleCounter, true);
+            scaleTimer=timeNow;
+        }
+    }
+
 }

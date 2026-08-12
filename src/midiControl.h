@@ -7,6 +7,8 @@
 
 // Functions you want available:
 
+void setCasioModel(uint8_t model);
+
 void storeNoteOn(int note, byte select, byte data);
 void storeNoteOff(int note, byte select, byte data);
 
@@ -21,6 +23,7 @@ int getCurrentSelectLine();
 void storeVoiceOff(int voice);
 void setupPorts();
 void initLookup();
+void playNote(int note, bool onOff);
 bool selectLinesChanged();
 
 #endif

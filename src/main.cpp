@@ -35,6 +35,7 @@
 #include "ram.h"
 #include "envelope.h"
 #include "octave.h"
+#include "debug.h"
 
 void dataLineDuplication();
 void diagPorts();
@@ -50,6 +51,7 @@ bool firstRun = true;
 
 // === Arduino Setup ===
 void setup() {
+  setCasioModel(5); // Set the Casio model (1=SK1, 5=SK5, 8=SK8)
   Serial.begin(115200);
   Serial.println("test 2");
   SPI.begin();
@@ -67,6 +69,7 @@ void setup() {
 }
 
 void loop() {
+  debugLoop();
   handleEncoder();
   handleEncoderSwitch();
   
