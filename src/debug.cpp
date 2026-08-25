@@ -1,6 +1,9 @@
 #include <Arduino.h>
 #include "debug.h"
+#include "envelope.h"
 #include "midiControl.h"
+#include "octave.h"
+#include "ram.h"
 /*
  * ATMEGA128
  * PORTS
@@ -114,6 +117,24 @@ void manageDebugInput() {
         noteChange = !noteChange; // Toggle the note change debug flag
     } else if(strcmp(debugBuffer, "midi") == 0) {
         midiIn = !midiIn; // Toggle the MIDI input debug flag
+    }else if(strcmp(debugBuffer, "env1") == 0) {
+        setEnvelope(0);
+    }else if(strcmp(debugBuffer, "env2") == 0) {
+        setEnvelope(1);
+    }else if(strcmp(debugBuffer, "env3") == 0) {
+        setEnvelope(2);
+    }else if(strcmp(debugBuffer, "env4") == 0) {
+        setEnvelope(3);
+    }else if(strcmp(debugBuffer, "env") == 0) {
+        enableEnvelope(true);
+    }else oct3
+    if(strcmp(debugBuffer, "ram") == 0) {
+        setWriteProtect(true);
+        setAddress(4);
+    }else if(strcmp(debugBuffer, "oct0") == 0) {
+        setOctave(0);
+    }else if(strcmp(debugBuffer, "oct3") == 0) {
+        setOctave(3);
     }else {
         Serial.println("Unknown command.");
     }

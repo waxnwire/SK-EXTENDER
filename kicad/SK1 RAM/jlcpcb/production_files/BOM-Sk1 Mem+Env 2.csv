@@ -11,6 +11,7 @@ CD4052B,"U8,U9",SOIC-16_3.9x9.9mm_P1.27mm,C6521,2
 Conn_01x16_Socket,J1,TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal,C591113,1
 Conn_01x30_Male,J2,TE_2-84953-4_1x24-1MP_P1.0mm_Horizontal,C5163571,1
 D_Schottky,"D1,D2",D_SMA,C2480,2
-R1LP0408D,"U2,U6",Renesas_SOP-32_11.4x20.75mm_P1.27mm,C6749479,2
 R_4x0603_Concave,"RN1,RN2",R_Array_Concave_4x0603,C29718,2
 Dual_XRAM,U1,Dual XRAM,,1
+R1LP0408D,U2,RAM_32_Pin_Alliance&Renesas,,1
+R1LP0408D,U6,RAM_32_Pin_Alliance&Renesas,,1
