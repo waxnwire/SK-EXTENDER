@@ -36,6 +36,7 @@
 #include "envelope.h"
 #include "octave.h"
 #include "debug.h"
+#include "midiDefinitions.h"
 
 void dataLineDuplication();
 void diagPorts();
@@ -48,10 +49,10 @@ uint8_t lastF = 0xFF;
 bool firstRun = true;
 
 
+CasioModel casioModel = CASIO_SK1;
 
 // === Arduino Setup ===
 void setup() {
-  setCasioModel(1); // Set the Casio model (1=SK1, 5=SK5, 8=SK8)
   Serial.begin(115200);
   Serial.println("test 2");
   SPI.begin();
@@ -59,6 +60,7 @@ void setup() {
   printMenu();
   printValue();
   initButtons();
+  buildButtonLookup();
   setupPorts();
   setupRAM();
   setupEnvelope();
