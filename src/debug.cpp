@@ -1,9 +1,6 @@
 #include <Arduino.h>
 #include "debug.h"
-#include "envelope.h"
 #include "midiControl.h"
-#include "octave.h"
-#include "ram.h"
 /*
  * ATMEGA128
  * PORTS
@@ -127,7 +124,8 @@ void manageDebugInput() {
         setEnvelope(3);
     }else if(strcmp(debugBuffer, "env") == 0) {
         enableEnvelope(true);
-    }else if(strcmp(debugBuffer, "ram") == 0) {
+    }else oct3
+    if(strcmp(debugBuffer, "ram") == 0) {
         setWriteProtect(true);
         setAddress(4);
     }else if(strcmp(debugBuffer, "oct0") == 0) {

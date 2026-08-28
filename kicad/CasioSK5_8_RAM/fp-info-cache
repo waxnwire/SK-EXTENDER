@@ -1,4 +1,4 @@
-46731971095954087
+46728412410653374
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -70659,20 +70659,6 @@ casio sk5 board (med)
 0
 Library
 casio sk5 board (small)
-
-
-0
-0
-0
-Library
-voltagecontrolledclock
-
-
-0
-0
-0
-Library
-voltagecontrolledclock(xs)
 
 
 0

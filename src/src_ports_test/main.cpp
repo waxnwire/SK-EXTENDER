@@ -93,30 +93,7 @@ const uint8_t NUM_PINS = sizeof(pins)/sizeof(pins[0]);
 
 
 // -------------------------------------------------------
-void setupPinsAsOutputs(){
-    Serial.println("setting PORT G envelope HIGH");
-    DDRG |= 0b00000111; // Set PG0, PG1, PG2 as outputs for Envelope control
-    PORTG |= 0b00000111;  // PG0, PG1, PG2 HIGH
-    Serial.println("setting PORT B RAM HIGH");
-    DDRB |= 0b11111101; // Set PB2-7 HIGH as outputs
-    PORTB |= 0b11111101; // Set PB2-7 HIGH
-}
-void setupPinsAsOutputsLOW(){
-    Serial.println("setting PORT G envelope HIGH");
-    DDRG |= 0b00000111; // Set PG0, PG1, PG2 as outputs for Envelope control
-    PORTG = 0b00000000;  // PG0, PG1, PG2 HIGH
-    Serial.println("setting PORT B RAM HIGH");
-    DDRB |= 0b11111101; // Set PB2-7 HIGH as outputs
-    PORTB = 0b00000000; // Set PB2-7 HIGH
-}
-void setupPinsAsOutputsHIGH(){
-    Serial.println("setting PORT G envelope LOW");
-    DDRG |= 0b00000111; // Set PG0, PG1, PG2 as outputs for Envelope control
-    PORTG |= 0b00000111;  // PG0, PG1, PG2 HIGH
-    Serial.println("setting PORT B RAM LOW");
-    DDRB |= 0b11111101; // Set PB2-7 HIGH as outputs
-    PORTB |= 0b11111101; // Set PB2-7 HIGH
-}
+
 void setupPinsAsInputs()
 {
     // All tested pins inputs
@@ -206,9 +183,8 @@ void setup()
 
     delay(100);
 
+
     testFloating();
-    delay(1000);
-    setupPinsAsOutputs();
 }
 
 
@@ -216,8 +192,5 @@ void setup()
 
 void loop()
 {
-    setupPinsAsOutputsHIGH();
-    delay(5000);
-    setupPinsAsOutputsLOW();
-    delay(5000);
+
 }

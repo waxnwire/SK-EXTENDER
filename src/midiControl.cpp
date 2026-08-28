@@ -50,7 +50,7 @@ const unsigned long SELECT_DEBOUNCE_US = 1; // 70 µs debounce
 
 bool noteOnOff[8][4]; // true if note is being played by the keyboard
 
-//bool keyboardDataLineActive = true;
+bool keyboardDataLineActive = true;
 bool sendKeyboardDataLineToCPU= true; // the Data Keyboard Line goes straight through to the data of the CPU (e.g. FALSE means keyboard sends midi, but doesn't make sound)
 
 uint8_t polyphonyPriority = 0; // 0=last note, 1=first note, 2=highest note, 3=lowest note
@@ -60,8 +60,6 @@ int currentSelectLine; // a number from 0-10 saying which select line is high
 uint8_t currentDataByte; // the dataByte - 8bits for the Current Select Line
 byte midiOutChannel = 0;
 byte midiInChannel = 0;
-
-bool portCRead = false; // PortC is Read for Select Lines > 7 and Write for keyboard notes (Select Line < 7)
 
 int noteIntArray[8][4] = {
     {53, 54, 55, 56},
@@ -98,20 +96,6 @@ void printEventBuffer(){
   setPrintSelectLines(false);
 }
 
-void setPortCRead() {
-    // PC4-7 -> INPUT (high impedance)
-    DDRC &= 0x0F;
-    // PC4-7 -> no pull-ups
-    PORTC &= 0x0F;
-    portCRead = true;
-}
-void setPortCWrite() {
-    // PC4-7 -> OUTPUT
-    PORTC &= 0x0F; // first clear the bits
-    DDRC |= 0xF0;
-    portCRead = false;
-}
-
 void setupPorts(){
   for (int i=0;i<12;i++){
     activeDataMasks[i]=0;
@@ -122,17 +106,27 @@ void setupPorts(){
   setupPortF(); // SELECT LINES 0-7
   // Configure PC0-PC3 as inputs (SELECT LINES 8-11)
   DDRC &= 0b00001111;
+
+  // Configure PC4-PC7 as outputs (DATA to CPU)
+  DDRC |= 0b11110000;
+
   // Disable pullups on PC0-PC3
   PORTC &= 0b00001111;
 
+  // Set PC4-PC7 LOW
+  PORTC &= 0b00001111;
   /*
    * PORT SETUP - DATA LINES (READ & WRITE)
   */
   // PORTA is input for data lines
   DDRA = 0x00;
   PORTA = 0x00;  // no pull-ups
-  setPortCWrite();
-  
+
+  if(keyboardDataLineActive){
+    // DATA CPU LINES 
+    // Configure PA4..PA7 as inputs
+    DDRC |= 0b11110000;
+  }
   /*
    * MIDI SETUP
   */
@@ -238,7 +232,7 @@ bool selectLinesChanged() {
   }
 
   currentSelectByte = newSelectByte;
-  currentSelectLine = __builtin_ctz(currentSelectByte); // calculates the current Select Line that is high - counts from 1
+  currentSelectLine = __builtin_ctz(currentSelectByte); // calculates the current Select Line that is high
   //Serial.print("selectLine: "); Serial.println(currentSelectLine);
   if(printSelectLines()){
     eventBuffer[eventBufferIndex].selectLine = currentSelectLine;
@@ -252,95 +246,835 @@ bool selectLinesChanged() {
     }
   }
   lastSelectChangeTime = now;
-  if(currentSelectLine>7){
-    // we are dealing with buttons
-    if(!portCRead){
-      setPortCRead();
-    }
-  }else{
-    // we are dealing with notes
-    if(portCRead){
-      setPortCWrite();
-    }
-  }
   return true;
 }
 
-void readMatrix(int select, int data){
-    int8_t modelIndex =
-        casioModelToLookupIndex(casioModel);
-
-    if (modelIndex < 0)
-        return;
-
-    if (select < 0 || select >= 12)
-        return;
-
-    if (data < 0 || data >= 8)
-        return;
-
-
-    int16_t buttonIndex =
-        buttonLookup[modelIndex][select][data];
-
-    if (buttonIndex < 0)
-        return;
-
-
-    MatrixButton& button =
-        matrixButtons[buttonIndex];
-
-    if (printButtonPress()){
-        Serial.print(button.name);
-        Serial.print(" | MIDI PC ");
-        Serial.println(button.midiProgram);
+void readMatrix(int s, int d){
+  if(printButtonPress()){
+    Serial.print("d: ");  Serial.print(d);  Serial.print("  s: ");  Serial.println(s);
+  }
+  // data and select lines
+  switch(d){
+    case 0: // data line 0
+    if(s==0){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: portamento");
+        }
+        writeMIDIProgram(PROGRAM_PORTAMENTO);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: nil");
+        }
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: nil");
+        }
+      }
     }
-    writeMIDIProgram(button.midiProgram);
+    if(s==1){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: memory play");
+        }
+        writeMIDIProgram(PROGRAM_MEMORY_PLAY);
+        if(casioModel==5){
+          if(printButtonPress()){
+            Serial.println("SK5: piano");
+          }
+        writeMIDIProgram(PROGRAM_PIANO);
+        }
+        if(casioModel==8){
+          if(printButtonPress()){
+            Serial.println("SK8: piano");
+          }
+        writeMIDIProgram(PROGRAM_PIANO);
+        }
+      }
+    }
+    if(s==2){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: tempo+");
+        }
+        writeMIDIProgram(PROGRAM_TEMPO_UP);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: trumpet");
+        }
+        writeMIDIProgram(PROGRAM_TRUMPET);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: trumpet");
+        }
+        writeMIDIProgram(PROGRAM_TRUMPET);
+      }
+    }
+    if(s==3){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("sampling sound");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: tempo+");
+        }
+        writeMIDIProgram(PROGRAM_TEMPO_UP);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: sample1");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
+      }
+      
+    }
+    if(s==4){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA1-4");
+        }
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Memory Stop");
+        }
+        writeMIDIProgram(PROGRAM_MEMORY_STOP);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: Memory Stop");
+        }
+        writeMIDIProgram(PROGRAM_MEMORY_STOP);
+      }
+    }
+    if(s==5){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("Jazz Organ");
+        }
+        writeMIDIProgram(PROGRAM_JAZZ_ORGAN);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Sample Normal");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLING_NORMAL);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: Sample Normal");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLING_NORMAL);
+      }
+    }
+    if(s==6){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Synth Drums");
+        }
+        writeMIDIProgram(PROGRAM_SYNTH_DRUMS);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Rock 1");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_ROCK1);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: Rock 1");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_ROCK1);
+      }
+    }
+    if(s==7){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("Normal");
+        }
+        writeMIDIProgram(MODE_NORMAL);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: 16Beat");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_16BEAT);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: 16Beat");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_16BEAT);
+      }
+    }
+    if(s==8){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("Sampling");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLING_NORMAL);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: SLOW ROCK");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_SLOWROCK);
+      }
+      if(casioModel==8){  
+        if(printButtonPress()){
+          Serial.println("SK8: SLOW ROCK");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_SLOWROCK);
+      }
+    }
+    if(s==9){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("Play");
+        }
+        writeMIDIProgram(MODE_POWER_ON);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Play");
+        }
+        writeMIDIProgram(MODE_POWER_ON);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: Play");
+        }
+        writeMIDIProgram(MODE_POWER_ON);
+      }
+    }
+    break;
+  case 1: // data line 1
+    if(s==0){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Harmonic Synth");
+        }
+        writeMIDIProgram(PROGRAM_HARMONIC_SYNTH);
+      }
+    }
+    if(s==1){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Reset");
+        }
+        writeMIDIProgram(PROGRAM_RESET);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: vibes");
+        }
+        writeMIDIProgram(PROGRAM_VIBRAPHONE);
+      }
+    }
+    if(s==2){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("tempo-");
+        }
+        writeMIDIProgram(PROGRAM_TEMPO_DOWN);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Pipe Organ");
+        }
+        writeMIDIProgram(PROGRAM_PIPE_ORGAN);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: Violin");
+        }
+        writeMIDIProgram(PROGRAM_VIOLIN);
+      }
+    }
+    if(s==3){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Harmonic Synth Timbre");
+        }
+        writeMIDIProgram(PROGRAM_HARMONIC_SYNTH_TIMBRE);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Sample 2");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLE_SOUND_2);
+      }
+    }
+    if(s==4){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA4");
+        }
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Memory Start");
+        }
+        writeMIDIProgram(PROGRAM_MEMORY_START);
+      }
+    }
+    if(s==5){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Pipe Organ");
+        }
+        writeMIDIProgram(PROGRAM_PIPE_ORGAN);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Sample Long");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLING_LONG);
+      }
+      
+    }
+    if(s==6){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Trumpet");
+        }
+        writeMIDIProgram(PROGRAM_TRUMPET);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Rock2");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_ROCK2);
+      }
+    }
+    if(s==7){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Solo1");
+        }
+        writeMIDIProgram(MODE_SOLO1);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: March");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_MARCH);
+      }
+    }
+    if(s==8){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Sampling Loop");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLING_LOOP);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Waltz");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_WALTZ);
+      }
+      
+    }
+    if(s==9){
+      if(casioModel==1 || casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK1/5/8: Record");
+        }
+        writeMIDIProgram(MODE_RECORD);
+      }
+    }
+    if(s==10){
+      if(printButtonPress()){
+        Serial.println("SK1/5/8: NA1-10");
+      }
+    }
+    if(s==11){
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK1/5/8: Accomp");
+        }
+        writeMIDIProgram(MODE_ACCOMP);
+      }
+    }
+    break;
+  case 2: // data line 2
+    if(s==0){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Envelope Select");
+        }
+        writeMIDIProgram(PROGRAM_ENVELOPE_SELECT);
+      }
+    }
+    if(s==1){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Rhythm Select");
+          //printPorts();
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_SELECT);
+      }
+      if(casioModel==5 ){
+        if(printButtonPress()){
+          Serial.println("SK5: Dog Bark");
+        }
+        writeMIDIProgram(PROGRAM_DOG_BARK);
+      }
+      if(casioModel==8 ){
+        if(printButtonPress()){
+          Serial.println("SK8: Guitar");
+        }
+        writeMIDIProgram(PROGRAM_GUITAR);
+      }
+      
+    }
+    if(s==2){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("delete");
+        }
+        writeMIDIProgram(PROGRAM_DELETE);
+      }
+      if(casioModel==5 ){
+        if(printButtonPress()){
+          Serial.println("SK5: Chorus");
+        }
+        writeMIDIProgram(PROGRAM_CHORUS);
+      }
+      if(casioModel==8 ){
+        if(printButtonPress()){
+          Serial.println("SK8: Flute");
+        }
+        writeMIDIProgram(PROGRAM_FLUTE);
+      }
+    }
+    if(s==3){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("NA2-3");
+        }
+      }
+      if(casioModel==5 || casioModel==8 ){
+        if(printButtonPress()){
+          Serial.println("SK5: Sample 3");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLE_SOUND_3);
+      }
+    }
+    if(s==4){
+      if(casioModel==1 || casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("NA2-4");
+        }
+      }
+    }
+    if(s==5){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("Flute");
+        }
+        writeMIDIProgram(PROGRAM_FLUTE);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: NA2-5");
+        }
+      }
+    }
+    if(s==6){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("Brass Ens.");
+        }
+        writeMIDIProgram(PROGRAM_BRASS_ENSEMBLE);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Disco1");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_DISCO1);
+      }
+    }
+    if(s==7){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Solo2");
+        }
+        writeMIDIProgram(MODE_SOLO2);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Bossa Nova");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_BOSSA);
+      }
+    }
+    if(s==8){
+      if(printButtonPress()){
+        Serial.println("SK1/5/8: NA2-8");
+      }
+    }
+    if(s==9){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Record");
+        }
+        writeMIDIProgram(MODE_RECORD);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Demo");
+        }
+        writeMIDIProgram(MODE_DEMO);
+      }
+    }
+    if(s==10){
+      if(printButtonPress()){
+        Serial.println("SK1/5/8: NA2-10");
+      }
+    }
+    if(s==11){
+      if(printButtonPress()){
+        Serial.println("SK5/8: Obligato");
+      }
+      writeMIDIProgram(MODE_OBLIGATO);
+    }
+    break;
+  case 3: // data line 3
+    if(s==0){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("Vibrato");
+        }
+        writeMIDIProgram(PROGRAM_VIBRATO);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: NA3-0");
+        }
+      }
+    }
+    if(s==1){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Fill In");
+        }
+        writeMIDIProgram(PROGRAM_FILL_IN);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Surf");
+        }
+        writeMIDIProgram(PROGRAM_SURF);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: Pipe Organ");
+        }
+        writeMIDIProgram(PROGRAM_PIPE_ORGAN);
+      }
+    }
+    if(s==2){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("clear");
+        }
+        writeMIDIProgram(MODE_CHORD);
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Flute");
+        }
+        writeMIDIProgram(PROGRAM_FLUTE);
+      }
+      if(casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK8: Flute");
+        }
+        writeMIDIProgram(PROGRAM_FLUTE);
+      }
+    }
+    if(s==3){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA3");
+        }
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5: Sample 4");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLE_SOUND_4);
+      }
+    }
+    if(s==4){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA4");
+        }
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: EDIT");
+        }
+        writeMIDIProgram(PROGRAM_EDIT);
+      }
+      Serial.println("NA4");
+    }
+    if(s==5){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Human Voice");
+        }
+        writeMIDIProgram(PROGRAM_HUMAN_VOICE);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: NA3-5");
+        }
+      }
+    }
+    if(s==6){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Piano");
+        }
+        writeMIDIProgram(PROGRAM_PIANO);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Disco2");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_DISCO2);
+      }
+    }
+    if(s==7){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Chord");
+          printPorts();
+        }
+        writeMIDIProgram(MODE_CHORD);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Samba");
+        }
+        writeMIDIProgram(PROGRAM_RHYTHM_SAMBA);
+      }
+    }
+    if(s==8){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: Demo");
+        }
+        writeMIDIProgram(MODE_DEMO);
+      }
+    }
+    if(s==9){
+      if(printButtonPress()){
+        Serial.println("SK1/5/8: NA3-9");
+      }
+    }
+    if(s==10){
+      if(printButtonPress()){
+        Serial.println("SK1/5/8: NA3-10");
+      }
+    }
+    if(s==11){
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Melody");
+        }
+        writeMIDIProgram(MODE_MELODY);
+      }
+    }
+    break;
+  case 4: // data line 4
+    if(s==8){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: one key play R");
+        }
+        writeMIDIProgram(PROGRAM_ONE_KEY_PLAY_R);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Sample Pade 1");
+        }
+        writeMIDIProgram(PLAY_SAMPLE_PAD_1);
+      }
+    }
+    if(s==10){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA4-10");
+        }
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Tempo Down");
+        }
+        writeMIDIProgram(PROGRAM_TEMPO_DOWN);
+      }
+    }
+    if(s==11){
+      if(casioModel==1 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK1: NA4-11");
+        }
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Hi-Bongo");
+        }
+        writeMIDIProgram(PLAY_PERCUSSION_PAD_1);
+      }
+    }
+    break;
+  case 5: // data line 5
+    if(s==8){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: one key play L");
+        }
+        writeMIDIProgram(PROGRAM_ONE_KEY_PLAY_L);
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Sample Pade 2");
+        }
+        writeMIDIProgram(PLAY_SAMPLE_PAD_2);
+      }
+    }
+    if(s==10){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA5-10");
+        }
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Tempo Up");
+        }
+        writeMIDIProgram(PROGRAM_TEMPO_UP);
+      }
+    }
+    if(s==11){
+      if(casioModel==1 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK1: NA5-11");
+        }
+      }
+      if(casioModel==5){
+        if(printButtonPress()){
+          Serial.println("SK5: Low-Bongo");
+        }
+        writeMIDIProgram(PLAY_PERCUSSION_PAD_2);
+      }
+    }
+    break;
+  case 6: // data line 6
+    if(s==8){
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Sample Pad 3");
+        }
+        writeMIDIProgram(PLAY_SAMPLE_PAD_3);
+      }
+    }
+    if(s==10){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA6-10");
+        }
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Tune down");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLE_TUNE_DOWN);
+      }
+    }
+    break;
+  case 7: // data line 7
+    if(s==8){
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Sample Pad 4");
+        }
+        writeMIDIProgram(PLAY_SAMPLE_PAD_4);
+      }
+    }
+    if(s==9){
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: power off");
+        }
+        writeMIDIProgram(MODE_POWER_OFF);
+      }
+    }
+    if(s==10){
+      if(casioModel==1){
+        if(printButtonPress()){
+          Serial.println("SK1: NA7-10");
+        }
+      }
+      if(casioModel==5 || casioModel==8){
+        if(printButtonPress()){
+          Serial.println("SK5/8: Tune Up");
+        }
+        writeMIDIProgram(PROGRAM_SAMPLE_TUNE_UP);
+      }
+    }
+    break;
+  }
 }
 
 void writeDataLines(){
+  /* 
+   * PORTA 0-3 is for CC
+   * PORTA 4-7 is for Notes IF keyboardDataLineActive FALSE
+   * PORTC 4-7 = Data CPU 4-7 (bit shifted) is for Notes IF keyboardDataLineActive is TRUE
+  */
+  if (activeDataMasks[currentSelectLine] & 0x0F) { // masked for bits 0-3
+    Serial.println("writing CC");
+    // true if any of the first 4 bits (0–3) are HIGH
+    // these are CONTROL CHANGES not NOTES
+    DDRA = activeDataMasks[currentSelectLine] & 0b00001111; // set PORT A 0-3 to output
+    PORTA = activeDataMasks[currentSelectLine] & 0b00001111; // only write the CC data to port A
+    
+    // clear (set LOW) the first 4 bits
+    activeDataMasks[currentSelectLine] &= 0xF0;   // 11110000b
+    DDRA = 0x00; //set PORTA back to input
+    PORTA = 0x00;  // no pull-ups
+  }
 
-    // CC data
-    if (activeDataMasks[currentSelectLine] & 0x0F) {
-
-        DDRA = activeDataMasks[currentSelectLine] & 0x0F;
-        PORTA = activeDataMasks[currentSelectLine] & 0x0F;
-
-        activeDataMasks[currentSelectLine] &= 0xF0;
-
-        DDRA = 0x00;
-        PORTA = 0x00;
-    }
-
-    // Notes
-    if (currentSelectLine <= 7) {
-
-        uint8_t pa_bits =
-            activeDataMasks[currentSelectLine] & 0xF0;
-
-        if (portCRead) {
-            setPortCWrite();
-        }
-
-        // Always write the current select line's complete
-        // upper nibble, INCLUDING zero.
-        PORTC = (PORTC & 0x0F) | pa_bits;
-
-    } else {
-
-        // Select 8-11: PC4-7 are normally inputs.
-        if (!portCRead) {
-            setPortCRead();
-        }
-    }
+  if (keyboardDataLineActive) { // masked for bits 4-7
+    uint8_t pa_bits = activeDataMasks[currentSelectLine] & 0xF0; // Mask out everything except bits 4-7
+    //Serial.println("writing NOTES");
+    // true if any of the last 4 bits (4–7) are HIGH
+    // IF using CPU & Keyboard data lines THEN use PORTC 4-7 for the data lines to CPU
+    
+    PORTC = pa_bits & 0b11110000; // Step 2: Write the upper nibble to PC4..PC7
+    // IF only using combined CPU&KEY Data Lines then use PORTA and turn on those pins as outputs
+  }
 }
 
 void storeDataBitOn(int selectLine, int dataLine){
-  //Serial.print("storeDataBitOn: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
+  Serial.print("storeDataBitOn: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
   activeDataMasks[selectLine] |= (1 << dataLine); // sets this Data Line high for this select line
 }
 void storeDataBitOff(int selectLine, int dataLine){
-  //Serial.print("storeDataBitOff: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
+  Serial.print("storeDataBitOff: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
   activeDataMasks[selectLine] &= ~(1 << dataLine); // sets this Data Line high for this select line
 }
 
@@ -348,17 +1082,7 @@ void readDataLines(){
   /* READ THE (KEYBOARD & BUTTON) DATA LINES*/
   DDRA = 0x00; // set PORT A [data] to input
   //PORTA = 0x00; //set PORT A [data lines] to no pull ups
-  uint8_t a = PINA;
-  // IF the current selectline is greater than 7 switch PORT C to input and read PORTC bits 4-7
-  if(currentSelectLine>7){
-    if(!portCRead){
-      setPortCRead();
-    }
-    uint8_t c = PINC & 0b11110000; // mask so I only read pins 4-7 (Data Lines4-7)
-    currentDataByte = a | c; // combine Data Lines
-  }else{
-    currentDataByte = a;
-  }
+  currentDataByte = PINA;
   //NEW WAY -- CHECK IF DATA BYTE HAS CHANGED
   if(currentDataByte != previousDataByte[currentSelectLine]){
     uint8_t diff = previousDataByte[currentSelectLine] ^ currentDataByte; // which bits have changed
@@ -367,7 +1091,6 @@ void readDataLines(){
         bool wentHigh = (currentDataByte >> bitIndex) & 1;
         if (wentHigh) {
             // Bit went 0 -> 1
-            //Serial.print("select line:"); Serial.print(currentSelectLine); Serial.print(" data line:"); Serial.println(bitIndex);
             if(currentSelectLine <= 7 && bitIndex>3){
               // BIT HAS GONE HIGH, and it is a NOTE
               if(sendKeyboardDataLineToCPU)
