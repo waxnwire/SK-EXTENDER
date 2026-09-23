@@ -12,12 +12,15 @@ void setOctave(int octave){
   // Set the octave number using PD5, PD6, PD7
   Serial.print("Octave set to: ");
   Serial.println(octave);
+  octave = (abs)(octave-6); //invert the octave so that 0=octave 4, 1=octave 3, 2=octave 2, 3=octave 1, 4=octave 0, 5=octave -1, 6=octave -2, 7=octave -3
+  Serial.print("Inverted Octave: ");
+  Serial.println(octave);
   // rearrange bits to PD5-7 (bit 5=7, bit6=6, bit7=5)
 
   uint8_t v = reverse3bits(octave);
   v = v << 5;
-  //Serial.print("Inverted Octave: ");
-  //Serial.println(v);
+  Serial.print("Inverted Binary Octave: ");
+  Serial.println(v,BIN);
   PORTD = (PORTD & ~0b11100000) | v;
   Serial.print("PORTD: ");
   Serial.println(PORTD,BIN);

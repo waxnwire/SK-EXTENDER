@@ -27,5 +27,8 @@ void initLookup();
 void playNote(int note, bool onOff);
 void setInternalSample(int sample);
 bool selectLinesChanged();
+void setKeyboardThroughToCPU(bool enable);
+bool getKeyboardThroughToCPU();
+void setAutoPowerOff(int value);
 
 #endif

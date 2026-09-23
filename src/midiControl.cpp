@@ -70,6 +70,9 @@ int currentSelectLine; // a number from 0-10 saying which select line is high
 uint8_t currentDataByte; // the dataByte - 8bits for the Current Select Line
 byte midiOutChannel = 0;
 byte midiInChannel = 0;
+uint8_t autoPowerOffValue = 0; // 0-off, 1-clear
+long autoPowerOffTimer = 100000; // in milliseconds
+long lastAutoPowerOffTime = 0; // in milliseconds
 
 bool portCRead = false; // PortC is Read for Select Lines > 7 and Write for keyboard notes (Select Line < 7)
 
@@ -107,7 +110,15 @@ void printEventBuffer(){
   setPrintSelectAndDataLines(false);
   setPrintSelectLines(false);
 }
-
+void setKeyboardThroughToCPU(bool enable){
+  sendKeyboardDataLineToCPU = enable;
+}
+bool getKeyboardThroughToCPU(){
+  return sendKeyboardDataLineToCPU;
+}
+void setAutoPowerOff(int value){
+  autoPowerOffValue = value;
+}
 void setPortCRead() {
   /*
    * PORT C 0-3 = Select Lines 8-11 (read only)
@@ -211,7 +222,21 @@ void setInternalSample(int sample){
     storeDataBitOn(3, 3);
   }
 }
-
+void updateAutoPowerOff(){
+  if(autoPowerOffValue==0){
+    return; // feature is off
+  }
+  unsigned long now = millis();
+  if(now - lastAutoPowerOffTime > autoPowerOffTimer){
+    // it's time to send the auto power off signal
+    if(casioModel==1){
+      storeDataBitOn(2,3); //Select 2, Data 3 (Clear)
+    }else{
+      storeDataBitOn(4,0); //Select 4, Data 0 (MemoryStop)
+    }
+    lastAutoPowerOffTime = now;
+  }
+}
 bool selectLinesChanged() {
   /* returns TRUE and changes currentSelectByte */
   //static uint16_t currentSelectByte = 0;
@@ -1114,6 +1139,7 @@ void writeDataLines(){
             setPortCRead();
         }
     }
+    updateAutoPowerOff();
 }
 
 void storeDataBitOn(int selectLine, int dataLine){
@@ -1183,6 +1209,12 @@ void storePressedKey(int selectLine, byte dataByte){
   activeDataMasks[selectLine] = activeDataMasks[selectLine] | dataByte; // OR (add the two binaries)
 }
 
+void autoPowerOff(int value) {
+  //Disable the auto power off feature of the Casio keyboard 
+  // by sending a select and data line combination that keeps the keyboard awake
+  // VALUE determines which button to mimic being pressed to keep the keyboard awake
+  autoPowerOffValue = value;
+}
 void writeMIDImessage(int command, int MIDInote, int MIDIvelocity) {
   byte status = (command ? 0x90 : 0x80) | (midiOutChannel & 0x0F); // Note On or Note Off
   Serial1.write(command);//send note on or note off command 
@@ -1283,130 +1315,102 @@ void handlePC(byte programNumber) {
   // Change instrument / patch here
   Serial.print("Program Change received: ");
   Serial.println(programNumber);
-  switch(programNumber){
-    case PROGRAM_PIANO:
-      Serial.println("Piano");
-      storeDataBitOn(6,3); //Select 6, Data 3
-      break;
-    case PROGRAM_BRASS_ENSEMBLE:
-      storeDataBitOn(6,2); //Select 6, Data 2
-      break;
-    case PROGRAM_TRUMPET:
-      Serial.println("Trumpet");
-      storeDataBitOn(6,1); //Select 6, Data 1
-      break;
-    case PROGRAM_SYNTH_DRUMS:
-      Serial.println("Synth Drums");
-      storeDataBitOn(6,0); //Select 6, Data 0
-      break;
-    case PROGRAM_JAZZ_ORGAN:
-      Serial.println("Jazz Organ");
-      storeDataBitOn(5,0); //Select 5, Data 0
-      break;
-    case PROGRAM_PIPE_ORGAN:
-      Serial.println("Pipe Organ");
-      storeDataBitOn(5,1); //Select 5, Data 1
-      break;
-    case PROGRAM_FLUTE:
-      Serial.println("Flute");
-      storeDataBitOn(5,2); //Select 5, Data 2
-      break;
-    case PROGRAM_HUMAN_VOICE:
-      Serial.println("Human Voice");
-      storeDataBitOn(5,3); //Select 5, Data 3
-      break;
-    case PROGRAM_SAMPLE_SOUND_1:
-      Serial.println("Sampling Sound 1");
-      storeDataBitOn(3,0); //Select 3, Data 0
-      break;
-    case PROGRAM_HARMONIC_SYNTH:
-      Serial.println("Harmonic Synth");
-      storeDataBitOn(3,1); //Select 3, Data 1
-      break;
-    case PROGRAM_MEMORY_PLAY:
-      Serial.println("Memory Play");
-      storeDataBitOn(1,0); //Select 1, Data 0
-      break;
-    case PROGRAM_TEMPO_UP:
-      Serial.println("Tempo Up");
-      storeDataBitOn(2,0); //Select 2, Data 0
-      break;
-    case PROGRAM_TEMPO_DOWN:
-      Serial.println("Tempo Down");
-      storeDataBitOn(2,1); //Select 2, Data 1
-      break;
-    case PROGRAM_RESET:
-      Serial.println("Reset");
-      storeDataBitOn(1,1 ); //Select 1, Data 1
-      break;
-    case MODE_NORMAL:
-      Serial.println("Normal");
-      storeDataBitOn(7,0); //Select 7, Data 0
-      break;
-    case MODE_POWER_ON:
-      Serial.println("Power On");
-      storeDataBitOn(9,0  ); //Select 9, Data 0
-      break;
-    case MODE_POWER_OFF:
-      Serial.println("Power Off");
-      storeDataBitOn(9,7  ); //Select 9, Data 7
-      break;
-    case MODE_CHORD:
-      Serial.println("Chord");
-      storeDataBitOn(7,3); //Select 7, Data 3
-      break;
-    case MODE_RECORD:
-      Serial.println("Record");
-      storeDataBitOn(9,1); //Select 9, Data 1
-      break;
-    case PROGRAM_ONE_KEY_PLAY_L:
-      Serial.println("One Key Play L");
-      storeDataBitOn(8,4); //Select 8, Data 4
-      break;
-    case PROGRAM_ONE_KEY_PLAY_R:
-      Serial.println("One Key Play R");
-      storeDataBitOn(8,5); //Select 8, Data 5
-      break;
-    case MODE_DEMO:
-      Serial.println("Demo");
-      storeDataBitOn(8,3); //Select 8, Data 3
-      break;
-    case PROGRAM_SAMPLING_LOOP:
-      Serial.println("Sampling Sound Loop");
-      storeDataBitOn(8,1); //Select 8, Data 1
-      break;
-    case PROGRAM_SAMPLING_NORMAL:
-      Serial.println("Sampling Sound Sample");
-      storeDataBitOn(8,0); //Select 8, Data 0
-      break;
-    case PROGRAM_HARMONIC_SYNTH_TIMBRE :
-      Serial.println("Harmonic Synth Timbre");
-      storeDataBitOn(0,1); //Select 0, Data 1
-      break;
-    case PROGRAM_ENVELOPE_SELECT:
-      Serial.println("Envelope Select");
-      storeDataBitOn(0,2); //Select 0, Data 2
-      break;
-    case PROGRAM_RHYTHM_SELECT:
-      Serial.println("Rhythm Select");
-      storeDataBitOn(1,2); //Select 1, Data 2
-      break;
-    case PROGRAM_FILL_IN:
-      Serial.println("Fill In");
-      storeDataBitOn(1,3); //Select 1, Data 3
-      break;
-    case PROGRAM_VIBRATO:
-      Serial.println("Vibrato");
-      storeDataBitOn(0,3); //Select 0, Data 3
-      break;
-    case PROGRAM_DELETE:
-      Serial.println("Delete");
-      storeDataBitOn(2,2); //Select 2, Data 2
-      break;
-    case PROGRAM_CLEAR:
-      Serial.println("Clear");
-      storeDataBitOn(2,3); //Select 2, Data 3
-      break;
+  if(casioModel==1){
+    switch(programNumber){
+      case PROGRAM_PIANO:
+        storeDataBitOn(6,3); //Select 6, Data 3
+        break;
+      case PROGRAM_BRASS_ENSEMBLE:
+        storeDataBitOn(6,2); //Select 6, Data 2
+        break;
+      case PROGRAM_TRUMPET:
+        storeDataBitOn(6,1); //Select 6, Data 1
+        break;
+      case PROGRAM_SYNTH_DRUMS:
+        storeDataBitOn(6,0); //Select 6, Data 0
+        break;
+      case PROGRAM_JAZZ_ORGAN:
+        storeDataBitOn(5,0); //Select 5, Data 0
+        break;
+      case PROGRAM_PIPE_ORGAN:
+        storeDataBitOn(5,1); //Select 5, Data 1
+        break;
+      case PROGRAM_FLUTE:
+        storeDataBitOn(5,2); //Select 5, Data 2
+        break;
+      case PROGRAM_HUMAN_VOICE:
+        storeDataBitOn(5,3); //Select 5, Data 3
+        break;
+      case PROGRAM_SAMPLE_SOUND_1:
+        storeDataBitOn(3,0); //Select 3, Data 0
+        break;
+      case PROGRAM_HARMONIC_SYNTH:
+        storeDataBitOn(3,1); //Select 3, Data 1
+        break;
+      case PROGRAM_MEMORY_PLAY:
+        storeDataBitOn(1,0); //Select 1, Data 0
+        break;
+      case PROGRAM_TEMPO_UP:
+        storeDataBitOn(2,0); //Select 2, Data 0
+        break;
+      case PROGRAM_TEMPO_DOWN:
+        storeDataBitOn(2,1); //Select 2, Data 1
+        break;
+      case PROGRAM_RESET:
+        storeDataBitOn(1,1 ); //Select 1, Data 1
+        break;
+      case MODE_NORMAL:
+        storeDataBitOn(7,0); //Select 7, Data 0
+        break;
+      case MODE_POWER_ON:
+        storeDataBitOn(9,0  ); //Select 9, Data 0
+        break;
+      case MODE_POWER_OFF:
+        storeDataBitOn(9,7  ); //Select 9, Data 7
+        break;
+      case MODE_CHORD:
+        storeDataBitOn(7,3); //Select 7, Data 3
+        break;
+      case MODE_RECORD:
+        storeDataBitOn(9,1); //Select 9, Data 1
+        break;
+      case PROGRAM_ONE_KEY_PLAY_L:
+        storeDataBitOn(8,4); //Select 8, Data 4
+        break;
+      case PROGRAM_ONE_KEY_PLAY_R:
+        storeDataBitOn(8,5); //Select 8, Data 5
+        break;
+      case MODE_DEMO:
+        storeDataBitOn(8,3); //Select 8, Data 3
+        break;
+      case PROGRAM_SAMPLING_LOOP:
+        storeDataBitOn(8,1); //Select 8, Data 1
+        break;
+      case PROGRAM_SAMPLING_NORMAL:
+        storeDataBitOn(8,0); //Select 8, Data 0
+        break;
+      case PROGRAM_HARMONIC_SYNTH_TIMBRE :
+        storeDataBitOn(0,1); //Select 0, Data 1
+        break;
+      case PROGRAM_ENVELOPE_SELECT:
+        storeDataBitOn(0,2); //Select 0, Data 2
+        break;
+      case PROGRAM_RHYTHM_SELECT:
+        storeDataBitOn(1,2); //Select 1, Data 2
+        break;
+      case PROGRAM_FILL_IN:
+        storeDataBitOn(1,3); //Select 1, Data 3
+        break;
+      case PROGRAM_VIBRATO:
+        storeDataBitOn(0,3); //Select 0, Data 3
+        break;
+      case PROGRAM_DELETE:
+        storeDataBitOn(2,2); //Select 2, Data 2
+        break;
+      case PROGRAM_CLEAR:
+        storeDataBitOn(2,3); //Select 2, Data 3
+        break;
+    }
   }
 }
 

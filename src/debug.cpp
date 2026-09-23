@@ -23,7 +23,7 @@ uint8_t scaleCounter=0;
 //Debugging variables
 bool noteChange, midiIn, midiOut, selectLines, selectAndDataLines, playScale = false;
 bool printPORTA, printPORTC, printPORTF = false;
-bool buttonPress = true;
+bool buttonPress = false;
 
 void print12Bits(uint16_t value)
 {

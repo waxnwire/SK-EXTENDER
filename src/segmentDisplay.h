@@ -20,6 +20,7 @@ void setValueChanged(bool v);
 
 void receiveEncoderChange(int encoderStep);
 void receiveEncoderShortRelease();
+void receiveEncoderMediumRelease();
 void receiveEncoderLongRelease();
 void receiveEncoderRelease(bool encoderPressed);
 

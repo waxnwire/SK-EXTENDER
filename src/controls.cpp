@@ -33,11 +33,12 @@
 // Timers
 unsigned long lastEncoderTime = 0;
 unsigned long lastButtonTime = 0;
-const int debounceDelay = 150;  // Button debounce time
-const int longPressTime = 500; // Button held for 3 second before release is a long hold
+const int debounceDelay = 50;  // Button debounce time
+const int mediumPressTime = 300; // Button held for 0.5 seconds before release is a medium hold
+const int longPressTime = 700; // Button held for 1 second before release is a long hold
 //return values;
 int encoderStep;
-bool encoderPressed;
+bool encoderPressed = false;
 bool lastClk;
 
 void initButtons(){
@@ -59,10 +60,10 @@ void handleEncoder() {
 
         if (clk == HIGH) {  // rising edge only
 
-            Serial.print("CLK=");
-            Serial.print(clk);
-            Serial.print(" DT=");
-            Serial.println(dt);
+            //Serial.print("CLK=");
+            //Serial.print(clk);
+            //Serial.print(" DT=");
+            //Serial.println(dt);
 
             if (dt == HIGH) {
                 Serial.println("CW");
@@ -89,16 +90,24 @@ void handleEncoderSwitch() {
         }       
         return;
     }else{
-      //Serial.println("button up");
-        if(encoderPressed && lastButtonTime < millis()-longPressTime){
-          Serial.println("long");
-          encoderPressed=false;
-          receiveEncoderLongRelease();
-        }
-        if(encoderPressed && lastButtonTime < millis()-debounceDelay){
-          Serial.println("short");
-          encoderPressed=false;
-          receiveEncoderShortRelease();
+      //S
+      // Button is up
+        if (encoderPressed) {
+          //Serial.println("button up");
+            unsigned long pressDuration = millis() - lastButtonTime;
+            if (pressDuration >= longPressTime) {
+                encoderPressed = false;
+                receiveEncoderLongRelease();
+            } else if (pressDuration >= mediumPressTime) {
+                encoderPressed = false;
+                receiveEncoderMediumRelease();
+            } else if (pressDuration >= debounceDelay) {
+                encoderPressed = false;
+                receiveEncoderShortRelease();
+            } else {
+                // Too short — treat as bounce/noise
+                encoderPressed = false;
+            }
         }
     }
 }
