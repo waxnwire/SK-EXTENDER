@@ -1,6 +1,9 @@
 #include <Arduino.h>
 #include "debug.h"
+#include "envelope.h"
 #include "midiControl.h"
+#include "octave.h"
+#include "ram.h"
 /*
  * ATMEGA128
  * PORTS
@@ -18,8 +21,9 @@ uint8_t scaleCounter=0;
 // Previous state of the Select Lines
 
 //Debugging variables
-bool buttonPress, noteChange, midiIn, midiOut, selectLines, selectAndDataLines, playScale = false;
+bool noteChange, midiIn, midiOut, selectLines, selectAndDataLines, playScale = false;
 bool printPORTA, printPORTC, printPORTF = false;
+bool buttonPress = true;
 
 void print12Bits(uint16_t value)
 {
@@ -124,8 +128,7 @@ void manageDebugInput() {
         setEnvelope(3);
     }else if(strcmp(debugBuffer, "env") == 0) {
         enableEnvelope(true);
-    }else oct3
-    if(strcmp(debugBuffer, "ram") == 0) {
+    }else if(strcmp(debugBuffer, "ram") == 0) {
         setWriteProtect(true);
         setAddress(4);
     }else if(strcmp(debugBuffer, "oct0") == 0) {

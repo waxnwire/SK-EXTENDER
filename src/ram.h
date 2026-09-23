@@ -10,5 +10,6 @@ void setAddress(int address);
 int getAddress();
 void setWriteProtect(bool writeProtect);
 bool getWriteProtect();
+void clearRAM();
 
 #endif

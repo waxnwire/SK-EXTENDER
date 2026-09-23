@@ -5,9 +5,9 @@
  * PG2 = Envelope B
  */
 void setupEnvelope() {
-  // Initialize envelope-related settings here
-  // For example, set up PWM pins or timers if needed
+  //Serial.println("envelope PORTG set");
   DDRG |= 0b00000111; // Set PG0, PG1, PG2 as outputs for Envelope control
+  PORTG &= ~0b00000111; // start LOW
 }
 void enableEnvelope(bool enable) {
   if (enable) {
@@ -15,8 +15,8 @@ void enableEnvelope(bool enable) {
   } else {
     PORTG |= 0b00000001; // Set PG0 high to disable envelope
   }
-  Serial.print("Envelope Enable set to: ");
-  Serial.println(enable);
+  //Serial.print("Envelope Enable set to: ");
+  //Serial.println(enable);
 }
 int getEnvelope() {
   // Read the current envelope setting from PG1 and PG2
@@ -31,7 +31,8 @@ void setEnvelope(int envelopeNumber) {
     enableEnvelope(false); // Disable envelope
     return;
   }
-    PORTG = (PORTG & ~0b00000110) | ((envelopeNumber & 0b00000011) << 1);
+  enableEnvelope(true); // Enable envelope
+  PORTG = (PORTG & ~0b00000110) | ((envelopeNumber & 0b00000011) << 1);
   Serial.print("Envelope Number set to: ");
   Serial.println(envelopeNumber);
 }

@@ -1,7 +1,9 @@
 #include "ram.h"
+#include "midiControl.h"
 /*
  * PB0 - RAM_Write Enables
- * PB2-7 = RAM Address Lines
+ * PB2-7 = RAM Address Lines for CASIO SK1
+ * PB4-7 = RAM Address Lines for CASIO SK5 & SK8
 */
 void setupRAM() {
   // Initialize RAM-related settings here
@@ -9,11 +11,31 @@ void setupRAM() {
   // Set PB2-7 as outputs for RAM Address Lines
   DDRB |= 0b11111100; // Set PB2-PB7 as outputs
 }
+void clearRAM() {
+  // Clear the RAM by writing zeros to all addresses
+  PORTB = (PORTB & 0b00000011); // Clear address lines PB2-PB7
+}
 void setAddress(int address) {
+  //Serial.print("setAddress in ram.cpp called with address: ");
+  //Serial.println(address);
   // Set the RAM address lines (PB2-PB7)
+  int remainder;
+  int whole;
+  if(getCasioModel()==5 || getCasioModel()==8){
+    //For SK5 & 8 you have to use the 4 built in sample buttons
+    remainder = address % 4;
+    whole = address / 4;
+    //Serial.print("remainder: ");
+    //Serial.println(remainder);
+    //Serial.print("whole: ");
+    //Serial.println(whole);
+    address = whole;
+    address = address << 2; //shift left 2 spots for SK5 & 8
+    setInternalSample(remainder);
+  }
   PORTB = (PORTB & 0b00000011) | ((address & 0b00111111) << 2);
-  Serial.print("RAM Address set to: ");
-  Serial.println(PORTB,BIN);
+  //Serial.print("RAM Address set to: ");
+  //Serial.println(PORTB,BIN);
 }
 int getAddress() {
   // Get the current RAM address from PB2-PB7

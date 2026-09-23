@@ -23,4 +23,6 @@ void receiveEncoderShortRelease();
 void receiveEncoderLongRelease();
 void receiveEncoderRelease(bool encoderPressed);
 
+void setSample(int sample);
+
 #endif

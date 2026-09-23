@@ -11,6 +11,16 @@
 #include "midiDefinitions.h"
 #include "ram.h"
 #include "debug.h"
+#include "segmentDisplay.h"
+
+uint8_t casioModel = 1; // 1=SK1, 5=SK5, 8=SK8 --> this is for mapping the buttons
+void setCasioModel(uint8_t model){
+  casioModel = model;
+}
+
+int getCasioModel(){
+  return casioModel;
+}
 
 struct matrixEvent {
   int selectLine;
@@ -50,7 +60,7 @@ const unsigned long SELECT_DEBOUNCE_US = 1; // 70 µs debounce
 
 bool noteOnOff[8][4]; // true if note is being played by the keyboard
 
-bool keyboardDataLineActive = true;
+//bool keyboardDataLineActive = true;
 bool sendKeyboardDataLineToCPU= true; // the Data Keyboard Line goes straight through to the data of the CPU (e.g. FALSE means keyboard sends midi, but doesn't make sound)
 
 uint8_t polyphonyPriority = 0; // 0=last note, 1=first note, 2=highest note, 3=lowest note
@@ -60,6 +70,8 @@ int currentSelectLine; // a number from 0-10 saying which select line is high
 uint8_t currentDataByte; // the dataByte - 8bits for the Current Select Line
 byte midiOutChannel = 0;
 byte midiInChannel = 0;
+
+bool portCRead = false; // PortC is Read for Select Lines > 7 and Write for keyboard notes (Select Line < 7)
 
 int noteIntArray[8][4] = {
     {53, 54, 55, 56},
@@ -96,6 +108,24 @@ void printEventBuffer(){
   setPrintSelectLines(false);
 }
 
+void setPortCRead() {
+  /*
+   * PORT C 0-3 = Select Lines 8-11 (read only)
+   * PORT C 4-7 = Data Lines (TO CPU 4-7) OUT (write only if keyboardDataLineActive is TRUE)
+  */
+    // PC4-7 -> INPUT (high impedance)
+    DDRC &= 0x0F;
+    // PC4-7 -> no pull-ups
+    PORTC &= 0x0F;
+    portCRead = true;
+}
+void setPortCWrite() {
+    // PC4-7 -> OUTPUT
+    PORTC &= 0x0F; // first clear the bits
+    DDRC |= 0xF0;
+    portCRead = false;
+}
+
 void setupPorts(){
   for (int i=0;i<12;i++){
     activeDataMasks[i]=0;
@@ -106,14 +136,7 @@ void setupPorts(){
   setupPortF(); // SELECT LINES 0-7
   // Configure PC0-PC3 as inputs (SELECT LINES 8-11)
   DDRC &= 0b00001111;
-
-  // Configure PC4-PC7 as outputs (DATA to CPU)
-  DDRC |= 0b11110000;
-
   // Disable pullups on PC0-PC3
-  PORTC &= 0b00001111;
-
-  // Set PC4-PC7 LOW
   PORTC &= 0b00001111;
   /*
    * PORT SETUP - DATA LINES (READ & WRITE)
@@ -121,12 +144,8 @@ void setupPorts(){
   // PORTA is input for data lines
   DDRA = 0x00;
   PORTA = 0x00;  // no pull-ups
-
-  if(keyboardDataLineActive){
-    // DATA CPU LINES 
-    // Configure PA4..PA7 as inputs
-    DDRC |= 0b11110000;
-  }
+  setPortCWrite();
+  
   /*
    * MIDI SETUP
   */
@@ -153,8 +172,8 @@ void setupPortF() {
 
   delay(50); // let lines settle
   Serial.println("--- PORTF & system status ---");
-  Serial.print("MCUCR = ");
-  Serial.println(MCUCR, BIN);
+  Serial.print("MCUCSR = ");
+  Serial.println(MCUCSR, BIN);
 
 
   Serial.print("DDRF = "); Serial.println(DDRF, BIN);
@@ -167,6 +186,30 @@ void setupPortF() {
   Serial.print("TCCR2=");
   Serial.println(TCCR2, BIN);
 
+}
+void setInternalSample(int sample){
+  Serial.print("Set Internal Sample to ");
+  Serial.println(sample);
+  if(sample<0 || sample>3){
+    Serial.println("Error: Sample out of range (0-3)");
+    return;
+  }
+  if(sample==0){
+    //Sample 1
+    storeDataBitOn(3, 0);
+  }
+  if(sample==1){
+    //Sample 2
+    storeDataBitOn(3, 1);
+  }
+  if(sample==2){
+    //Sample 3
+    storeDataBitOn(3, 2);
+  }
+  if(sample==3){
+    //Sample 4
+    storeDataBitOn(3, 3);
+  }
 }
 
 bool selectLinesChanged() {
@@ -232,7 +275,7 @@ bool selectLinesChanged() {
   }
 
   currentSelectByte = newSelectByte;
-  currentSelectLine = __builtin_ctz(currentSelectByte); // calculates the current Select Line that is high
+  currentSelectLine = __builtin_ctz(currentSelectByte); // calculates the current Select Line that is high - counts from 1
   //Serial.print("selectLine: "); Serial.println(currentSelectLine);
   if(printSelectLines()){
     eventBuffer[eventBufferIndex].selectLine = currentSelectLine;
@@ -246,6 +289,17 @@ bool selectLinesChanged() {
     }
   }
   lastSelectChangeTime = now;
+  if(currentSelectLine>7){
+    // we are dealing with buttons
+    if(!portCRead){
+      setPortCRead();
+    }
+  }else{
+    // we are dealing with notes
+    if(portCRead){
+      setPortCWrite();
+    }
+  }
   return true;
 }
 
@@ -280,15 +334,9 @@ void readMatrix(int s, int d){
           Serial.println("SK1: memory play");
         }
         writeMIDIProgram(PROGRAM_MEMORY_PLAY);
-        if(casioModel==5){
+        if(casioModel==5 || casioModel==8){
           if(printButtonPress()){
-            Serial.println("SK5: piano");
-          }
-        writeMIDIProgram(PROGRAM_PIANO);
-        }
-        if(casioModel==8){
-          if(printButtonPress()){
-            Serial.println("SK8: piano");
+            Serial.println("SK5/8: piano");
           }
         writeMIDIProgram(PROGRAM_PIANO);
         }
@@ -301,15 +349,9 @@ void readMatrix(int s, int d){
         }
         writeMIDIProgram(PROGRAM_TEMPO_UP);
       }
-      if(casioModel==5){
+      if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
           Serial.println("SK5: trumpet");
-        }
-        writeMIDIProgram(PROGRAM_TRUMPET);
-      }
-      if(casioModel==8){
-        if(printButtonPress()){
-          Serial.println("SK8: trumpet");
         }
         writeMIDIProgram(PROGRAM_TRUMPET);
       }
@@ -321,16 +363,11 @@ void readMatrix(int s, int d){
         }
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
       }
-      if(casioModel==5){
+      if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK5: tempo+");
+          Serial.println("SK5/8: Sample 1");
         }
-        writeMIDIProgram(PROGRAM_TEMPO_UP);
-      }
-      if(casioModel==8){
-        if(printButtonPress()){
-          Serial.println("SK8: sample1");
-        }
+        setSample(0);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
       }
       
@@ -509,6 +546,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 2");
         }
+        setSample(1);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_2);
       }
     }
@@ -664,8 +702,9 @@ void readMatrix(int s, int d){
       }
       if(casioModel==5 || casioModel==8 ){
         if(printButtonPress()){
-          Serial.println("SK5: Sample 3");
+          Serial.println("SK5/8: Sample 3");
         }
+        setSample(2);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_3);
       }
     }
@@ -787,7 +826,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("clear");
         }
-        writeMIDIProgram(MODE_CHORD);
+        writeMIDIProgram(PROGRAM_CLEAR);
       }
       if(casioModel==5){
         if(printButtonPress()){
@@ -810,8 +849,9 @@ void readMatrix(int s, int d){
       }
       if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK5: Sample 4");
+          Serial.println("SK5/8: Sample 4");
         }
+        setSample(3);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_4);
       }
     }
@@ -1040,49 +1080,66 @@ void readMatrix(int s, int d){
 }
 
 void writeDataLines(){
-  /* 
-   * PORTA 0-3 is for CC
-   * PORTA 4-7 is for Notes IF keyboardDataLineActive FALSE
-   * PORTC 4-7 = Data CPU 4-7 (bit shifted) is for Notes IF keyboardDataLineActive is TRUE
-  */
-  if (activeDataMasks[currentSelectLine] & 0x0F) { // masked for bits 0-3
-    Serial.println("writing CC");
-    // true if any of the first 4 bits (0–3) are HIGH
-    // these are CONTROL CHANGES not NOTES
-    DDRA = activeDataMasks[currentSelectLine] & 0b00001111; // set PORT A 0-3 to output
-    PORTA = activeDataMasks[currentSelectLine] & 0b00001111; // only write the CC data to port A
-    
-    // clear (set LOW) the first 4 bits
-    activeDataMasks[currentSelectLine] &= 0xF0;   // 11110000b
-    DDRA = 0x00; //set PORTA back to input
-    PORTA = 0x00;  // no pull-ups
-  }
 
-  if (keyboardDataLineActive) { // masked for bits 4-7
-    uint8_t pa_bits = activeDataMasks[currentSelectLine] & 0xF0; // Mask out everything except bits 4-7
-    //Serial.println("writing NOTES");
-    // true if any of the last 4 bits (4–7) are HIGH
-    // IF using CPU & Keyboard data lines THEN use PORTC 4-7 for the data lines to CPU
-    
-    PORTC = pa_bits & 0b11110000; // Step 2: Write the upper nibble to PC4..PC7
-    // IF only using combined CPU&KEY Data Lines then use PORTA and turn on those pins as outputs
-  }
+    // CC data
+    if (activeDataMasks[currentSelectLine] & 0x0F) { // if any of the lower 4 bits are set
+        //Serial.print("Writing CC data for select line "); Serial.println(currentSelectLine);
+        //Serial.print("Data mask: "); Serial.println(activeDataMasks[currentSelectLine], BIN);
+
+        DDRA = 0b00001111; // set PORTA0-3 (data) for the lower 4 bits to output
+        PORTA = activeDataMasks[currentSelectLine] & 0x0F; // set PORTA0-3 (data) to the bits that are set
+
+        activeDataMasks[currentSelectLine] &= 0xF0; // clear the lower 4 bits after writing
+        //DDRA = 0x00; // set PORTA0-3 (data) back to input
+        //PORTA = 0x00; // set PORTA0-3 (data) back to no pull-ups
+    }
+
+    // Notes
+    if (currentSelectLine <= 7) {
+        uint8_t pa_bits =
+            activeDataMasks[currentSelectLine] & 0xF0;
+
+        if (portCRead) {
+            setPortCWrite();
+        }
+
+        // Always write the current select line's complete
+        // upper nibble, INCLUDING zero.
+        PORTC = (PORTC & 0x0F) | pa_bits;
+
+    } else {
+
+        // Select 8-11: PC4-7 are normally inputs.
+        if (!portCRead) {
+            setPortCRead();
+        }
+    }
 }
 
 void storeDataBitOn(int selectLine, int dataLine){
-  Serial.print("storeDataBitOn: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
+  //Serial.print("storeDataBitOn: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
   activeDataMasks[selectLine] |= (1 << dataLine); // sets this Data Line high for this select line
 }
 void storeDataBitOff(int selectLine, int dataLine){
-  Serial.print("storeDataBitOff: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
+  //Serial.print("storeDataBitOff: s-"); Serial.print(selectLine); Serial.print(" d-"); Serial.println(dataLine);
   activeDataMasks[selectLine] &= ~(1 << dataLine); // sets this Data Line high for this select line
 }
 
 void readDataLines(){
   /* READ THE (KEYBOARD & BUTTON) DATA LINES*/
   DDRA = 0x00; // set PORT A [data] to input
-  //PORTA = 0x00; //set PORT A [data lines] to no pull ups
-  currentDataByte = PINA;
+  PORTA = 0x00; //set PORT A [data lines] to no pull ups
+  uint8_t a = PINA;
+  // IF the current selectline is greater than 7 switch PORT C to input and read PORTC bits 4-7
+  if(currentSelectLine>7){
+    if(!portCRead){
+      setPortCRead();
+    }
+    uint8_t c = PINC & 0b11110000; // mask so I only read pins 4-7 (Data Lines4-7)
+    currentDataByte = a | c; // combine Data Lines
+  }else{
+    currentDataByte = a;
+  }
   //NEW WAY -- CHECK IF DATA BYTE HAS CHANGED
   if(currentDataByte != previousDataByte[currentSelectLine]){
     uint8_t diff = previousDataByte[currentSelectLine] ^ currentDataByte; // which bits have changed
@@ -1091,6 +1148,7 @@ void readDataLines(){
         bool wentHigh = (currentDataByte >> bitIndex) & 1;
         if (wentHigh) {
             // Bit went 0 -> 1
+            //Serial.print("select line:"); Serial.print(currentSelectLine); Serial.print(" data line:"); Serial.println(bitIndex);
             if(currentSelectLine <= 7 && bitIndex>3){
               // BIT HAS GONE HIGH, and it is a NOTE
               if(sendKeyboardDataLineToCPU)
@@ -1101,6 +1159,7 @@ void readDataLines(){
                * No need to store this data bit as it is momentary
                * Read & process
               */
+              
               readMatrix(currentSelectLine, bitIndex);
             }
         } else {
@@ -1367,5 +1426,5 @@ void playNote(int note, bool onOff){
   if(onOff)
     storeDataBitOn(noteSelectListInt[note],noteDataListInt[note]);
   if(!onOff)
-      storeDataBitOff(noteSelectListInt[note],noteDataListInt[note]);
+    storeDataBitOff(noteSelectListInt[note],noteDataListInt[note]);
 }

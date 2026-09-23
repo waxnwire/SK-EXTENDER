@@ -1,12 +1,12 @@
 /*
  * ATMEGA128 V2.0
  * PORTS
- * PA0-7 = Data Lines
+ * PA0-7 = Data Lines (0-3 CC [read & write]/ 4-7 notes [read & write if keyboardDataLineActive is FALSE, read only if TRUE])
  * PB0 - RAM_Write Enables
  * PB1 = SCK
- * PB2-7 = RAM Address Lines 
- * PC0-3 = Select Lines S8-11 
- * PC4-7 = Data Lines (TO CPU 4-7) OUT
+ * PB2-7 = RAM Address Lines (write only)
+ * PC0-3 = Select Lines S8-11 (read only)
+ * PC4-7 = Data Lines (TO CPU 4-7) OUT (write only if keyboardDataLineActive is TRUE)
  * PD0&1 = empty
  * PD2 = RX & PD3 = TX for MIDI
  * PD4 = empty
@@ -36,7 +36,6 @@
 #include "envelope.h"
 #include "octave.h"
 #include "debug.h"
-#include "midiDefinitions.h"
 
 void dataLineDuplication();
 void diagPorts();
@@ -49,7 +48,6 @@ uint8_t lastF = 0xFF;
 bool firstRun = true;
 
 
-CasioModel casioModel = CASIO_SK1;
 
 // === Arduino Setup ===
 void setup() {
@@ -57,14 +55,18 @@ void setup() {
   Serial.begin(115200);
   Serial.println("test 2");
   SPI.begin();
+  delay(100); // Wait for serial to initialize
+  setupPorts();
+  //delay(100); // Wait for ports to stabilize
+  
+  setupEnvelope();
+  enableEnvelope(false); //default envelope 0
+
   initDisplay();
   printMenu();
   printValue();
   initButtons();
-  buildButtonLookup();
-  setupPorts();
   setupRAM();
-  setupEnvelope();
   setWriteProtect(false); //enable RAM writing at start
   setupOctave();
   setOctave(0); //default octave 4

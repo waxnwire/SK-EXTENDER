@@ -51,7 +51,7 @@ void initDisplay() {
   sendCommand(0x0F, 0x00); // no test
   clearDisplay();
   setupMenu();
-  Serial.println("initDisplay");
+  //Serial.println("initDisplay");
 }
 void setupMenu(){
   for(int i=0;i<menuSize; i++){
@@ -91,8 +91,7 @@ void setupDisplay() {
   PORTE &= ~(1 << DIN);              // DIN idle LOW
 
   // ---- Optional: initialize serial for debugging ----
-  Serial.begin(115200);
-  Serial.println("MAX7219 pins configured (LOAD, CLK, DIN)");
+  //Serial.println("MAX7219 pins configured (LOAD, CLK, DIN)");
 }
 // Clear all digits
 void clearDisplay() {
@@ -238,6 +237,14 @@ void receiveEncoderLongRelease(){
   Serial.println("long press - exit to no active menu");
   setMenuChanged(true);
   setValueChanged(true);
+}
+
+void setSample(int sample){
+  //Serial.print("segemntDisplay.cpp: setSample called with sample: ");
+  //Serial.println(".");
+  menuItems[0].currentSelection=sample;
+  menuItems[0].confirmedSelection=sample;
+  clearRAM();
 }
 
 void confirmValue(int m, int v){
