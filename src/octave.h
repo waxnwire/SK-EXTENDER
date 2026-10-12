@@ -7,7 +7,7 @@
 
 void setupOctave();
 void setOctave(int octave);
-void setDefaultClock();
+void setDefaultClock(bool clock);
 int getOctave();
 
 #endif

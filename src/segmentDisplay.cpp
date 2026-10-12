@@ -7,9 +7,14 @@
  * PE4 = DIN
 */
 
+//#include <cstdint>
 #define LOAD 3   // PE3
 #define CLK  2   // PE2
 #define DIN  4   // PE4
+
+#define DISPLAY_NO_UPDATE 0
+#define DISPLAY_UPDATE    1
+#define DISPLAY_FLASH     2
 
 #include "segmentDisplay.h"
 #include "MenuItem.h"
@@ -17,15 +22,18 @@
 #include "envelope.h"
 #include "octave.h"
 #include "midiControl.h"
+#include "midiDefinitions.h"
 
 // Now create an array of MenuItem structs
-MenuItem menuItems[8];
+MenuItem menuItems[9];
 int menuSize = sizeof(menuItems) / sizeof(menuItems[0]);
 int menuMainSize = 4; //number of main menu items
 int currentMenuItem=0;
 
-bool updateMenu=true;
-bool updateValue=true;
+// 1 is update, 0 is not update, 2 is flash
+uint8_t updateMenu=1;
+uint8_t updateValue=1;
+
 bool menuValue=1; // 0=menu 1=value
 bool menuIsActive=false;
 bool valueIsActive=false;
@@ -33,15 +41,17 @@ int activeMenu=1; //0-none,1-main menu, 2-main value 3 -sub menu 4-sub value
 int flashLength=200; //milliseconds
 unsigned long lastFlashTime=0;
 bool flashState=false; //false=off,true=on
-bool flashEnabled=true; //true=flash, false=steady
+bool menuFlash, valueFlash;
 
 byte digits[10]={0b01111110, 0b00110000, 0b01101101, 0b01111001, 0b00110011, 0b01011011, 0b01011111, 0b01110000,0b01111111, 0b01110011};
 
 void setupDisplay();
 void setupMenu();
+void printDash(); // just the 2nd digit is a dash
 void sendCommand(byte reg, byte data);
 void sendByte(byte data);
 void confirmValue(int menuItem, int value);
+void printActualValue();
 
 void initDisplay() {
 
@@ -64,7 +74,7 @@ void setupMenu(){
     menuItems[i].countFromZero=false;
     menuItems[i].mainMenu=true;
   }
-  //Sample/Synth Change (0-63)
+  //Sample/Synth Change (0-63) - id is 0
   menuItems[0].menuChar=0b01011011; // S
   menuItems[0].menuSize=64;
   menuItems[0].menuOffset=1; //start at 1 instead of 0
@@ -74,8 +84,11 @@ void setupMenu(){
   menuItems[1].countFromZero=true;
   //Octave (0-7)
   menuItems[2].menuChar=0b01111111; // 8 
-  menuItems[2].menuSize=8;
+  menuItems[2].menuSize=5; // -2 -- 2
   menuItems[2].menuOffset=-2; //start at -2 instead of 0
+  menuItems[2].currentSelection=3;
+  menuItems[2].confirmedSelection=3;
+  setOctave(3); //default to 0
   //Write Protection (0-1)
   menuItems[3].menuChar=0b01100111; //P
   menuItems[3].menuSize=2;
@@ -102,6 +115,14 @@ void setupMenu(){
   menuItems[7].currentSelection=1; //default to enabled
   menuItems[7].confirmedSelection=1; //default to enabled
   setAutoPowerOff(1); //default to enabled
+  // Clock
+  menuItems[8].menuChar=0b01001110; // C
+  menuItems[8].menuSize=2;
+  menuItems[8].mainMenu=false; // sub menu
+  menuItems[8].currentSelection=1; //default to internal clock
+  menuItems[8].confirmedSelection=1; //default to internal clock
+  setDefaultClock(0);
+  printDash();
 }
 void setupDisplay() {
   // ---- Configure pins as outputs ----
@@ -137,78 +158,107 @@ void sendByte(byte data) {
     data <<= 1;
   }
 }
-void printMenu(){
-  if(activeMenu==1 && flashState && flashEnabled){
-    //flash menu item
-    sendCommand(1,0b00000000); //blank
-    updateMenu=true;
+uint8_t getFlashState() {
+  uint8_t state;
+    if (millis() - lastFlashTime >= flashLength) {
+      lastFlashTime = millis();
+      //Serial.println("flash");
+      if(flashState){
+        flashState=!flashState;
+        return 1; // show value if flashShare==true;
+      }else{
+        flashState=!flashState;
+        return 2;
+      }
+    }else {
+      //Serial.println("non-flash");
+      return 0;
+    }
+}
+void printMenu() {
+  sendCommand(1, menuItems[currentMenuItem].menuChar);    
+}
+void printDash(){
+  sendCommand(2, 0b00000001);
+}
+void setFlashSpeed(int speed){
+  /* normal flash speed is 180
+  but if holding for LONG press make it fast flash??
+  */
+  flashLength = speed;
+}
+void flashMenu(){
+  //Serial.println("flash menu");
+  sendCommand(1,0b00000000); //blank
+}
+void flashValue(){
+  //Serial.println("flash value");
+  sendCommand(3,0b00000000); //blank
+  sendCommand(4,0b00000000); //blank
+}
+void printActualValue(){
+  /* prints the two digit value
+   * for OCTAVE this includes negative numbers
+   * for SAMPLES this includes the decimal points
+   * one dot shows WRITE PROTECT
+   * dot two shows if SAMPLE is already written
+   */
+  int value = menuItems[currentMenuItem].currentSelection+menuItems[currentMenuItem].menuOffset;
+  if(value<0){
+    //negative value, display a dash and the positive value
+    sendCommand(3,0b00000001); // a dash
+    value=abs(value);
+    sendCommand(4,digits[value]);
   }else{
-    //normal display
-    sendCommand(1,menuItems[currentMenuItem].menuChar);
-    //sendCommand(4,0x6D);//C
-    sendCommand(2,0b00000001); // a dash
-    updateMenu=true;
+    int ones = value %10;
+    int tens = value/10;
+    // convert alphanumeric to the binary representation for the MAX7219 using a matrix
+    ones = digits[ones]; 
+    tens = digits[tens];
+    if(menuItems[currentMenuItem].id == 0){
+      // if displaying sample add a dot below the ones IF the samples is currently recorded
+      ones = ones | isRAMWritten(value);
+      // if displaying sample add a dot below the tens IF write protect is on
+      if(getWriteProtect()){
+        //Write Protect is true. Decimal is ON
+        tens = tens | 0b10000000;
+      }
+    }
+    sendCommand(3,tens);
+    sendCommand(4,ones);
   }
 }
-void printValue(){
-  if(activeMenu==2 && flashState && flashEnabled){
-    //flash value
-    sendCommand(3,0b00000000); //blank
-    sendCommand(4,0b00000000); //blank
-    updateValue=true;
-  }else{
-    //normal display
-    //print ones digit
-    int value = menuItems[currentMenuItem].currentSelection+menuItems[currentMenuItem].menuOffset;
-    if(value<0){
-      //negative value, display a dash and the positive value
-      sendCommand(3,0b00000001); // a dash
-      value=abs(value);
-      sendCommand(4,digits[value]);
-    }else{
-      int ones = value %10;
-      int tens = value/10;
-      sendCommand(3,digits[tens]);
-      sendCommand(4,digits[ones]);
-    }
-    updateValue=true;
-  }
+void printValue() {
+  printActualValue();
 }
 
-bool menuChanged(){
-  if(millis()-lastFlashTime >= flashLength){
-    flashState= !flashState;
-    lastFlashTime=millis();
-    updateMenu=true;
-  }
+uint8_t menuChanged(){
   return updateMenu;
 }
-bool valueChanged(){
-  if(millis()-lastFlashTime >= flashLength){
-    flashState= !flashState;
-    lastFlashTime=millis();
-    updateValue=true;
-  }
+uint8_t valueChanged(){
   return updateValue;
 }
 
-void setMenuChanged(bool v){
+void setMenuChanged(uint8_t v){
   updateMenu = v;
 }
-void setValueChanged(bool v){
+void setValueChanged(uint8_t v){
   updateValue=v;
 }
 
 void receiveEncoderChange(int encoderStep){
-  Serial.print("Active Menu: ");
-  Serial.println(activeMenu);
-  flashEnabled=true; //enable flashing when encoder is moved
+  lastFlashTime=millis();
+  //Serial.print("Active Menu: "); Serial.println(activeMenu);
+  /*
+   * THE ENCODER HAS CHANGED
+   */
+  flashState=true;
   switch (activeMenu) {
     case 0: //no active menu, start editing menu
       Serial.println("no active menu, encoder ignored");
       activeMenu = 1;
       break;
-    case 2: // editing main value
+    case 2: // editing main VALUE
       menuItems[currentMenuItem].currentSelection = menuItems[currentMenuItem].currentSelection+encoderStep;
       if(menuItems[currentMenuItem].currentSelection >= menuItems[currentMenuItem].menuSize){
         menuItems[currentMenuItem].currentSelection=0;
@@ -217,9 +267,18 @@ void receiveEncoderChange(int encoderStep){
       }
       Serial.print("current value: ");
       Serial.println(menuItems[currentMenuItem].currentSelection);
-      updateValue=true;
-      flashState=false; //reset flash state
-      lastFlashTime=millis();
+      /*
+       * if the value being displayed is the confirmed value, don't flash.
+       * if it isn't, then flash
+      */
+      if(menuItems[currentMenuItem].currentSelection == menuItems[currentMenuItem].confirmedSelection){
+        updateValue=DISPLAY_UPDATE;
+        flashState=true;
+      }else{
+        updateValue=DISPLAY_FLASH;
+        flashState=true;
+        //change flash time?
+      }
       break;
     case 1://navigating mainmenu
       //Serial.println("navigating menu");
@@ -227,11 +286,7 @@ void receiveEncoderChange(int encoderStep){
       if(currentMenuItem >= menuMainSize){
         currentMenuItem=0;
       }
-      Serial.print("current menu item: ");
-      Serial.println(currentMenuItem);
-      flashState=false; //reset flash state
-      lastFlashTime=millis();
-      updateMenu=true;
+      updateMenu=DISPLAY_FLASH;
       break;
     case 3://navigating sub menu
       Serial.println("navigating sub menu");
@@ -239,11 +294,7 @@ void receiveEncoderChange(int encoderStep){
       if(currentMenuItem >= menuSize){
         currentMenuItem=menuMainSize; //go back to first sub menu item
       }
-      Serial.print("current menu item: ");
-      Serial.println(currentMenuItem);
-      flashState=false; //reset flash state
-      lastFlashTime=millis();
-      updateMenu=true;
+      updateMenu=DISPLAY_FLASH;
       break;
     case 4: // editing sub value
       menuItems[currentMenuItem].currentSelection = menuItems[currentMenuItem].currentSelection+encoderStep;
@@ -252,58 +303,58 @@ void receiveEncoderChange(int encoderStep){
       }else if(menuItems[currentMenuItem].currentSelection <= 0){
         menuItems[currentMenuItem].currentSelection=menuItems[currentMenuItem].menuSize-1;
       }
-      Serial.print("current value: ");
-      Serial.println(menuItems[currentMenuItem].currentSelection);
-      updateValue=true;
-      flashState=false; //reset flash state
-      lastFlashTime=millis();
+      //Serial.print("current sub value: ");
+      //Serial.println(menuItems[currentMenuItem].currentSelection);
+      if(menuItems[currentMenuItem].currentSelection == menuItems[currentMenuItem].confirmedSelection){
+        updateValue=DISPLAY_UPDATE;
+      }else{
+        updateValue=DISPLAY_FLASH;
+        //change flash time?
+      }
       break;
   }
 }
 
-
 void receiveEncoderShortRelease(){
+  lastFlashTime=millis();
   switch(activeMenu){
     case 0://no active menu, switch to menu
       activeMenu=1;
-      Serial.println("switch to menu");
+      //Serial.println("switch to menu");
+      updateMenu=DISPLAY_FLASH;
+      updateValue=DISPLAY_UPDATE;
       break;
     case 1://currently in menu, switch to value
       activeMenu=2;
-      flashState=true; //reset flash state
-      lastFlashTime=millis();
-      Serial.println("switch to value");
+      updateMenu=DISPLAY_UPDATE;
+      updateValue=DISPLAY_FLASH;
+      //Serial.println("switch to value");
       break;
     case 2://currently editing value, confirm value, allow you to continue editing value
-      //activeMenu=0;
-      flashState=true; //reset flash state
-      lastFlashTime=millis();
       menuItems[currentMenuItem].confirmedSelection=menuItems[currentMenuItem].currentSelection;
-      Serial.println("confirm value and exit");
-      flashEnabled=false; //disable flashing for a moment
+      //Serial.println("confirm value and exit");
+      updateValue=DISPLAY_UPDATE;
+      updateMenu=DISPLAY_UPDATE;
       confirmValue(currentMenuItem, menuItems[currentMenuItem].confirmedSelection);
       break;
     case 3://currently in sub menu, switch to value
       activeMenu=4;
-      flashState=true; //reset flash state
-      lastFlashTime=millis();
-      Serial.println("switch to sub value");
+      //Serial.println("switch to sub value");
+      updateMenu=DISPLAY_UPDATE;
+      updateValue=DISPLAY_FLASH;
       break;
     case 4://currently editing sub value, confirm value, allow you to continue editing value
-      //activeMenu=0;
-      flashState=true; //reset flash state
-      lastFlashTime=millis();
       menuItems[currentMenuItem].confirmedSelection=menuItems[currentMenuItem].currentSelection;
-      Serial.println("confirm sub value and exit");
+      //Serial.println("confirm sub value and exit");
+      updateValue=DISPLAY_UPDATE;
+      updateMenu=DISPLAY_UPDATE;
       confirmValue(currentMenuItem, menuItems[currentMenuItem].confirmedSelection);
       break;
   }
-  setMenuChanged(true);
-  setValueChanged(true);
 }
 void receiveEncoderLongRelease(){
   //long press switches between main menu and sub menu
-  Serial.println("l");
+  setFlashSpeed(200); //reset flash speed to normal
   //Serial.println("long press - switch between main and sub menu");
   //Serial.print("activeMenu: ");
   //Serial.println(activeMenu);
@@ -311,17 +362,18 @@ void receiveEncoderLongRelease(){
   if(activeMenu==1 || activeMenu==2){
     activeMenu=3;
     currentMenuItem=menuMainSize; //go to first sub menu item
-    //Serial.println("long press - switch to sub menu");
+    Serial.println("long press - switch to sub menu");
   }else if(activeMenu==3 || activeMenu==4){
     activeMenu=1;
     currentMenuItem=0; //go to first main menu item
-    //Serial.println("long press - switch to main menu");
+    Serial.println("long press - switch to main menu");
   }
   setMenuChanged(true);
   setValueChanged(true);
 }
 void receiveEncoderMediumRelease(){
   Serial.println("m");
+  setFlashSpeed(200); //reset flash speed to normal
   //medium press switches between menu and value
   if(activeMenu==1 || activeMenu==3){
     activeMenu++;
@@ -333,10 +385,15 @@ void receiveEncoderMediumRelease(){
   setMenuChanged(true);
   setValueChanged(true);
 }
-void setSample(int sample){
-  menuItems[0].currentSelection=sample;
-  menuItems[0].confirmedSelection=sample;
-  clearRAM();
+
+void receiveEncoderHold(){
+  Serial.println("hold");
+  setFlashSpeed(100); //make it flash faster
+  menuFlash=true;
+  valueFlash=true;
+  flashState=true;
+  setMenuChanged(DISPLAY_FLASH);
+  setValueChanged(DISPLAY_FLASH);
 }
 
 void confirmValue(int m, int v){
@@ -346,17 +403,20 @@ void confirmValue(int m, int v){
       Serial.print("Set Sample/Synth to ");
       Serial.println(v);
       setAddress(v);
+      writeMIDICC(SAMPLE_CC, v); //send CC 32 to set sample/synth
       break;
     case 1:
       //Envelope
       Serial.print("Set Envelope to ");
       Serial.println(menuItems[currentMenuItem].confirmedSelection);
+      writeMIDICC(ENVELOPE_CC, v); //send CC 33 to set envelope
       setEnvelope(v);
       break;
     case 2:
       //Octave
       Serial.print("Set Octave to ");
       Serial.println(menuItems[currentMenuItem].confirmedSelection);
+      writeMIDICC(OCTAVE_CC, v); //send CC 34 to set octave
       setOctave(v);
       break;
     case 3:
@@ -387,5 +447,50 @@ void confirmValue(int m, int v){
       Serial.println(menuItems[currentMenuItem].confirmedSelection);
       setAutoPowerOff(v);
       break;
+    case 8:
+      // Clock
+      setDefaultClock(v);
   }
+}
+
+/*
+ * The functions below are for setting values via MIDI PC/CC
+ * The display should immediately change to Main Menu and the corresponding menu & value
+ * Display is set to update the menu and value, but not to flash
+ * The menu then updates the value by calling the function
+*/
+void setSampleDisplay(int sample, bool fromMIDI){
+  /* 
+   * only confirm value if it is from MIDI
+   * if from the buttons it is already confirmed
+   * but clear the RAM address and set the sample to the new value
+  */
+  menuItems[0].currentSelection=sample;
+  menuItems[0].confirmedSelection=sample;
+  activeMenu=1; //switch to main menu
+  currentMenuItem=0; //switch to Sample/Synth menu item
+  updateMenu=DISPLAY_UPDATE;
+  updateValue=DISPLAY_UPDATE;
+  if(fromMIDI)
+    confirmValue(0, sample);
+  else
+    clearRAM(); //clear the RAM address and set the sample to the new value
+}
+void setEnvelopeDisplay(int envelope){
+  menuItems[1].currentSelection=envelope;
+  menuItems[1].confirmedSelection=envelope;
+  activeMenu=1; //switch to main menu
+  currentMenuItem=1; //switch to Envelope menu item
+  updateMenu=DISPLAY_UPDATE;
+  updateValue=DISPLAY_UPDATE;
+  confirmValue(1, envelope);
+}
+void setOctaveDisplay(int octave){
+  menuItems[2].currentSelection=octave;
+  menuItems[2].confirmedSelection=octave;
+  activeMenu=1; //switch to main menu
+  currentMenuItem=2; //switch to Octave menu item
+  updateMenu=DISPLAY_UPDATE;
+  updateValue=DISPLAY_UPDATE;
+  confirmValue(2, octave);
 }

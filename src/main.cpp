@@ -47,7 +47,9 @@ uint8_t lastC = 0xFF;
 uint8_t lastF = 0xFF;
 bool firstRun = true;
 
-
+#define DISPLAY_NO_UPDATE 0
+#define DISPLAY_UPDATE    1
+#define DISPLAY_FLASH     2
 
 // === Arduino Setup ===
 void setup() {
@@ -55,6 +57,7 @@ void setup() {
   Serial.begin(115200);
   Serial.println("test 2");
   SPI.begin();
+  setDefaultClock(0); //set default clock for octave control lines
   delay(100); // Wait for serial to initialize
   setupPorts();
   //delay(100); // Wait for ports to stabilize
@@ -69,7 +72,7 @@ void setup() {
   setupRAM();
   setWriteProtect(false); //enable RAM writing at start
   setupOctave();
-  setOctave(0); //default octave 4
+  
 
 }
 
@@ -87,14 +90,24 @@ void loop() {
     writeDataLines();
   }
   // Refresh display only if needed
-  if (menuChanged()){
+  uint8_t flashState = getFlashState();
+  if (menuChanged()==DISPLAY_UPDATE){
     printMenu();
-    printValue();
-    setMenuChanged(false);
+    setMenuChanged(DISPLAY_NO_UPDATE);
+  }else if(menuChanged()==DISPLAY_FLASH){
+    if(flashState==2)
+      flashMenu();
+    else if(flashState == 1)
+      printMenu();
   }
-  if(valueChanged()){
+  if(valueChanged()==DISPLAY_UPDATE){
     printValue();
-    setValueChanged(false);
+    setValueChanged(DISPLAY_UPDATE);
+  }else if(valueChanged()==DISPLAY_FLASH){
+    if(flashState== 2)
+      flashValue();
+    else if(flashState== 1)
+      printValue();
   }
 }
 

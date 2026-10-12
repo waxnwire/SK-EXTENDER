@@ -12,4 +12,10 @@ void setWriteProtect(bool writeProtect);
 bool getWriteProtect();
 void clearRAM();
 
+void setRAMWritten(bool written);
+int isRAMWritten(); // returns the binary
+int isRAMWritten(int sample); // returns the binary
+bool getRAMWritten(int sample);
+bool getRAMWritten();
+
 #endif

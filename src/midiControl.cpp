@@ -91,8 +91,6 @@ void storeDataBitOn(int selectLine, int dataLine);
 void storeDataBitOff(int selectLine, int dataLine);
 void setupPortF();
 void writeMIDImessage(int command, int MIDInote, int MIDIvelocity);
-void writeMIDICC(int ccNumber, int ccValue);
-void writeMIDIProgram(int programNumber);
 void handleCC(byte ccNumber, byte ccValue);
 void handlePC(byte programNumber);
 void printPorts();
@@ -167,7 +165,7 @@ void setupPorts(){
   //UCSR1B = (1 << RXEN1) | (1 << TXEN1);  // Enable RX, TX
 
   Serial1.begin(31250);
-  Serial.println("MIDI Serial started");
+  //Serial.println("MIDI Serial started");
 }
 void setupPortF() {
   // Disable interrupts to ensure the two writes are consecutive
@@ -240,6 +238,13 @@ void updateAutoPowerOff(){
 bool selectLinesChanged() {
   /* returns TRUE and changes currentSelectByte */
   //static uint16_t currentSelectByte = 0;
+  uint16_t GHOST_MASK = 0b000000000; // default no ghosting
+  if(casioModel==5 || casioModel==8){
+    GHOST_MASK = (1 << 9) | (1 << 11); // MASK for known ghosting issue on SK5/8 with Select Lines 9 and 11
+  }
+  if(casioModel==1){
+    GHOST_MASK = (1<< 7) | (1 << 9); // MASK for known ghosting issue on SK1 with Select Lines 7 and 9
+  }
   uint8_t currentPF = PINF;       // Select 0–7  
   uint8_t currentPC = PINC;          // read PORTC 0-3 for Select 8-11
   currentPC = currentPC & 0b00001111; // mask
@@ -252,11 +257,17 @@ bool selectLinesChanged() {
   //Debounce: ignore if change happened too soon after last one
   unsigned long now = micros();
   if (now - lastSelectChangeTime < SELECT_DEBOUNCE_US) {
-    Serial.println("bounce: ");
-    Serial.println(newSelectByte,BIN);
+    //Serial.println("bounce: ");
+    //Serial.println(newSelectByte,BIN);
     return false; // ignore bounce
   }
-  if (newSelectByte == 0b0) {
+  // near the top, after the "hasn't changed" early return and the debounce check:
+  uint16_t effective = newSelectByte;
+  if ((newSelectByte & (newSelectByte - 1)) != 0) {            // more than one line high
+    uint16_t real = newSelectByte & ~GHOST_MASK;
+    if (real && !(real & (real - 1))) effective = real;        // exactly one non-ghost line: use it
+  }
+  if (effective == 0b0) {
     /* Select Line is 0 */
     // set any HIGH DATA Lines to LOW
     //DDRA = 0x0F;  // set PORTA0-3 (data) to output
@@ -277,11 +288,10 @@ bool selectLinesChanged() {
     currentSelectByte = newSelectByte;
     return false;
   }
-  if ((newSelectByte & (newSelectByte-1)) != 0b0) {
+  if ((effective & (effective-1)) != 0b0) {
     /* Multiple High Select Lines */
-    // set any HIGH DATA Lines to LOW
-    //DDRA = 0x0F;  // set PORTA0-3 (data) to output
-    //PORTA = 0x00; // set all data lines low as this is a pulse/break
+    //BUT NOT INCLUDING the known ghosting issue on SK5/8 with Select Lines 9 and 11
+    
     //Serial.print("select line error (pulse):");
     //Serial.println(PINF);
     if(printSelectLines()){
@@ -300,7 +310,7 @@ bool selectLinesChanged() {
   }
 
   currentSelectByte = newSelectByte;
-  currentSelectLine = __builtin_ctz(currentSelectByte); // calculates the current Select Line that is high - counts from 1
+  currentSelectLine = __builtin_ctz(effective); // calculates the current Select Line that is high - counts from 1
   //Serial.print("selectLine: "); Serial.println(currentSelectLine);
   if(printSelectLines()){
     eventBuffer[eventBufferIndex].selectLine = currentSelectLine;
@@ -342,14 +352,9 @@ void readMatrix(int s, int d){
         }
         writeMIDIProgram(PROGRAM_PORTAMENTO);
       }
-      if(casioModel==5){
+      if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK5: nil");
-        }
-      }
-      if(casioModel==8){
-        if(printButtonPress()){
-          Serial.println("SK8: nil");
+          Serial.println("SK5/8: nil");
         }
       }
     }
@@ -392,7 +397,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 1");
         }
-        setSample(0);
+        setSampleDisplay(0, false);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
       }
       
@@ -423,16 +428,11 @@ void readMatrix(int s, int d){
         }
         writeMIDIProgram(PROGRAM_JAZZ_ORGAN);
       }
-      if(casioModel==5){
+      if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK5: Sample Normal");
+          Serial.println("S5/8: Sample Normal");
         }
-        writeMIDIProgram(PROGRAM_SAMPLING_NORMAL);
-      }
-      if(casioModel==8){
-        if(printButtonPress()){
-          Serial.println("SK8: Sample Normal");
-        }
+        setRAMWritten(true); // mark the current RAM address as written
         writeMIDIProgram(PROGRAM_SAMPLING_NORMAL);
       }
     }
@@ -501,19 +501,19 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("Play");
         }
-        writeMIDIProgram(MODE_POWER_ON);
+        //writeMIDIProgram(MODE_POWER_ON);
       }
       if(casioModel==5){
         if(printButtonPress()){
           Serial.println("SK5: Play");
         }
-        writeMIDIProgram(MODE_POWER_ON);
+        //writeMIDIProgram(MODE_POWER_ON);
       }
       if(casioModel==8){
         if(printButtonPress()){
           Serial.println("SK8: Play");
         }
-        writeMIDIProgram(MODE_POWER_ON);
+        //writeMIDIProgram(MODE_POWER_ON);
       }
     }
     break;
@@ -571,7 +571,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 2");
         }
-        setSample(1);
+        setSampleDisplay(1, false);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_2);
       }
     }
@@ -729,7 +729,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 3");
         }
-        setSample(2);
+        setSampleDisplay(2, false);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_3);
       }
     }
@@ -876,7 +876,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 4");
         }
-        setSample(3);
+        setSampleDisplay(3, false);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_4);
       }
     }
@@ -892,7 +892,6 @@ void readMatrix(int s, int d){
         }
         writeMIDIProgram(PROGRAM_EDIT);
       }
-      Serial.println("NA4");
     }
     if(s==5){
       if(casioModel==1){
@@ -1240,7 +1239,7 @@ void writeMIDIProgram(int programNumber) {
   byte status = 0xC0 | (midiOutChannel & 0x0F);
   Serial1.write(status);
   Serial1.write(programNumber & 0x7F);
-  Serial.print("MIDI Program Change sent: ");
+  Serial.print("MIDI PC: ");
   Serial.println(programNumber);
 }
 
@@ -1305,8 +1304,7 @@ void handleCC(byte ccNumber, byte ccValue) {
     Serial.print("Set Sample/Synth to ");
     Serial.println(ccValue);
     if(ccValue < 64){
-      setAddress(ccValue);
-      //update menu 
+      setSampleDisplay(ccValue, true);
     }
   }
 }
@@ -1315,46 +1313,177 @@ void handlePC(byte programNumber) {
   // Change instrument / patch here
   Serial.print("Program Change received: ");
   Serial.println(programNumber);
-  if(casioModel==1){
     switch(programNumber){
-      case PROGRAM_PIANO:
-        storeDataBitOn(6,3); //Select 6, Data 3
+      // INSTRUMENTS
+      case PROGRAM_PIANO: 
+        if(casioModel==1){
+          storeDataBitOn(6,3); //Select 6, Data 3
+        }else{
+          storeDataBitOn(1,0); //Select 1, Data 0
+        }
         break;
       case PROGRAM_BRASS_ENSEMBLE:
-        storeDataBitOn(6,2); //Select 6, Data 2
+        if(casioModel==1)
+          storeDataBitOn(6,2); //Select 6, Data 2
         break;
       case PROGRAM_TRUMPET:
-        storeDataBitOn(6,1); //Select 6, Data 1
+        if(casioModel==1){
+          storeDataBitOn(6,1); //Select 6, Data 1
+        }else{
+          storeDataBitOn(2,0); //Select 2, Data 0
+        }
         break;
       case PROGRAM_SYNTH_DRUMS:
-        storeDataBitOn(6,0); //Select 6, Data 0
+        if(casioModel==1)
+          storeDataBitOn(6,0); //Select 6, Data 0
         break;
       case PROGRAM_JAZZ_ORGAN:
-        storeDataBitOn(5,0); //Select 5, Data 0
+        if(casioModel==1)
+          storeDataBitOn(5,0); //Select 5, Data 0
         break;
       case PROGRAM_PIPE_ORGAN:
-        storeDataBitOn(5,1); //Select 5, Data 1
+        if(casioModel==1){
+          storeDataBitOn(5,1); //Select 5, Data 1
+        }else if(casioModel==5){
+          storeDataBitOn(2,1); //Select 2, Data 1
+        }else if(casioModel==8){
+          storeDataBitOn(1,3); //Select 1, Data 3
+        }
         break;
       case PROGRAM_FLUTE:
-        storeDataBitOn(5,2); //Select 5, Data 2
+        if(casioModel==1){
+          storeDataBitOn(5,2); //Select 5, Data 2
+        }else if(casioModel==5){
+          storeDataBitOn(2,3); //Select 2, Data 3
+        }else if(casioModel==8){
+          storeDataBitOn(2,2); //Select 5, Data 1
+        }
         break;
       case PROGRAM_HUMAN_VOICE:
-        storeDataBitOn(5,3); //Select 5, Data 3
+        if(casioModel==1)
+          storeDataBitOn(5,3); //Select 5, Data 3
+        break;
+      case PROGRAM_HARMONIC_SYNTH:
+        if(casioModel==1)
+          storeDataBitOn(3,1); //Select 3, Data 1
+        break;
+
+      case PROGRAM_DOG_BARK:
+        if(casioModel==5){
+          storeDataBitOn(1,2); //Select 1, Data 2
+        }
+        break;
+      case PROGRAM_SURF:
+        if(casioModel==5){
+          storeDataBitOn(1,3); //Select 1, Data 3
+        }
+        break;
+      case PROGRAM_CHORUS:
+        if(casioModel==5){
+          storeDataBitOn(2,2); //Select 2, Data 2
+        }
+        break;
+      case PROGRAM_GUITAR:
+        if(casioModel==8){
+          storeDataBitOn(1,2); //Select 1, Data 2
+        }
+        break;
+      case PROGRAM_VIOLIN:  
+        if(casioModel==8){
+          storeDataBitOn(2,1); //Select 2, Data 1
+        }
+        break;
+      case PROGRAM_CLARINET:
+        if(casioModel==8){
+          storeDataBitOn(2,3); //Select 2, Data 3
+        }
+        break;
+      case PROGRAM_VIBRAPHONE:
+        if(casioModel==5 || casioModel==8){
+          storeDataBitOn(1,1); //Select 1, Data 1
+        }
         break;
       case PROGRAM_SAMPLE_SOUND_1:
         storeDataBitOn(3,0); //Select 3, Data 0
         break;
-      case PROGRAM_HARMONIC_SYNTH:
-        storeDataBitOn(3,1); //Select 3, Data 1
+      case PROGRAM_SAMPLE_SOUND_2:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(3,1); //Select 3, Data 1
         break;
-      case PROGRAM_MEMORY_PLAY:
-        storeDataBitOn(1,0); //Select 1, Data 0
+      case PROGRAM_SAMPLE_SOUND_3:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(3,2); //Select 3, Data 2
+        break;
+      case PROGRAM_SAMPLE_SOUND_4:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(3,3); //Select 3, Data 3
+        break;
+      case PROGRAM_SAMPLE_TUNE_UP: 
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(10,7); //Select 10, Data 7
+        break;
+      case PROGRAM_SAMPLE_TUNE_DOWN:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(10,6); //Select 10, Data 6
+        break;
+      //RHYTHMS (SK5/SK8 only)
+      case PROGRAM_RHYTHM_ROCK1:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(6,0); //Select 6, Data 0
+        break;
+      case PROGRAM_RHYTHM_ROCK2:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(6,1); //Select 6, Data 1
+        break;
+      case PROGRAM_RHYTHM_DISCO1:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(6,2); //Select 6, Data 2
+        break;
+      case PROGRAM_RHYTHM_DISCO2:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(6,3); //Select 6, Data 3
+        break;
+      case PROGRAM_RHYTHM_16BEAT:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(7,0); //Select 7, Data 0
+        break;
+      case PROGRAM_RHYTHM_MARCH:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(7,1); //Select 7, Data 1
+        break;
+      case PROGRAM_RHYTHM_BOSSA:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(7,2); //Select 7, Data 2
+        break;
+      case PROGRAM_RHYTHM_SAMBA:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(7,3); //Select 7, Data 3
+        break;
+      case PROGRAM_RHYTHM_SLOWROCK:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(8,0); //Select 8, Data 0
+        break;
+      case PROGRAM_RHYTHM_WALTZ:
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(8,1); //Select 8, Data 1
         break;
       case PROGRAM_TEMPO_UP:
-        storeDataBitOn(2,0); //Select 2, Data 0
+        if(casioModel==1){
+          storeDataBitOn(2,0); //Select 2, Data 1
+        }
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(10,5); //Select 10, Data 5
         break;
       case PROGRAM_TEMPO_DOWN:
-        storeDataBitOn(2,1); //Select 2, Data 1
+        if(casioModel==1){
+          storeDataBitOn(2,1); //Select 2, Data 0
+        }
+        if(casioModel==5 || casioModel==8)
+          storeDataBitOn(10,4); //Select 10, Data 4
+        break;
+
+      case PROGRAM_MEMORY_PLAY:
+        storeDataBitOn(1,0); //Select 1, Data 0
         break;
       case PROGRAM_RESET:
         storeDataBitOn(1,1 ); //Select 1, Data 1
@@ -1384,34 +1513,42 @@ void handlePC(byte programNumber) {
         storeDataBitOn(8,3); //Select 8, Data 3
         break;
       case PROGRAM_SAMPLING_LOOP:
-        storeDataBitOn(8,1); //Select 8, Data 1
+        if(casioModel==1)
+          storeDataBitOn(8,1); //Select 8, Data 1
         break;
       case PROGRAM_SAMPLING_NORMAL:
-        storeDataBitOn(8,0); //Select 8, Data 0
+        if(casioModel==1)
+          storeDataBitOn(8,0); //Select 8, Data 0
         break;
       case PROGRAM_HARMONIC_SYNTH_TIMBRE :
-        storeDataBitOn(0,1); //Select 0, Data 1
+        if(casioModel==1)
+          storeDataBitOn(0,1); //Select 0, Data 1
         break;
       case PROGRAM_ENVELOPE_SELECT:
-        storeDataBitOn(0,2); //Select 0, Data 2
+        if(casioModel==1)
+          storeDataBitOn(0,2); //Select 0, Data 2
         break;
       case PROGRAM_RHYTHM_SELECT:
-        storeDataBitOn(1,2); //Select 1, Data 2
+        if(casioModel==1)
+          storeDataBitOn(1,2); //Select 1, Data 2
         break;
       case PROGRAM_FILL_IN:
-        storeDataBitOn(1,3); //Select 1, Data 3
+        if(casioModel==1)
+          storeDataBitOn(1,3); //Select 1, Data 3
         break;
       case PROGRAM_VIBRATO:
-        storeDataBitOn(0,3); //Select 0, Data 3
+        if(casioModel==1)
+          storeDataBitOn(0,3); //Select 0, Data 3
         break;
       case PROGRAM_DELETE:
-        storeDataBitOn(2,2); //Select 2, Data 2
+        if(casioModel==1)
+          storeDataBitOn(2,2); //Select 2, Data 2
         break;
       case PROGRAM_CLEAR:
-        storeDataBitOn(2,3); //Select 2, Data 3
+        if(casioModel==1)
+          storeDataBitOn(2,3); //Select 2, Data 3
         break;
     }
-  }
 }
 
 void printPorts() {

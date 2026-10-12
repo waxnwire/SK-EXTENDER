@@ -9,21 +9,31 @@
 void initDisplay();
 void clearDisplay();
 
-void printMenu();
-void printValue();
+void printMenu(); // prints the actual value
+void printValue(); // 
 
-bool menuChanged();
-bool valueChanged();
+uint8_t getFlashState(); // returns 0 if no change needed, 1 if print value, 2 if print blanks
 
-void setMenuChanged(bool v);
-void setValueChanged(bool v);
+void flashMenu(); // prints a blank
+void flashValue();
+
+uint8_t menuChanged();
+uint8_t valueChanged();
+
+void setMenuChanged(uint8_t v); // 0 = no change, 1 = update, 2 = flash
+void setValueChanged(uint8_t v); // 0 = no change, 1 = update, 2 = flash
 
 void receiveEncoderChange(int encoderStep);
 void receiveEncoderShortRelease();
 void receiveEncoderMediumRelease();
 void receiveEncoderLongRelease();
 void receiveEncoderRelease(bool encoderPressed);
+void receiveEncoderHold(); // holding the encoder down will flash value + menu faster to indicate changing between menu and sub menu
 
-void setSample(int sample);
+void setSampleDisplay(int sample, bool fromMIDI);
+void setEnvelopeDisplay(int envelope);
+void setOctaveDisplay(int octave);
+
+void setFlashSpeed(int speed);
 
 #endif

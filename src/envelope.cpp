@@ -3,6 +3,10 @@
  * PG0 = Envelope Inhibit
  * PG1 = Envelope A
  * PG2 = Envelope B
+ * binary 00 is 10uF
+ * binary 01 is 47uF
+ * binary 10 is 100uF
+ * binary 11 is 220uF
  */
 void setupEnvelope() {
   //Serial.println("envelope PORTG set");
@@ -32,7 +36,8 @@ void setEnvelope(int envelopeNumber) {
     return;
   }
   enableEnvelope(true); // Enable envelope
-  PORTG = (PORTG & ~0b00000110) | ((envelopeNumber & 0b00000011) << 1);
-  Serial.print("Envelope Number set to: ");
-  Serial.println(envelopeNumber);
+  envelopeNumber = envelopeNumber - 1; // Adjust for 0-based indexing `(and because 0 is no envelope/inhibt)
+  PORTG = (PORTG & ~0b00000110) | ((envelopeNumber & 0b00000011) << 1); // Set bits PG1 and PG2 based on envelopeNumber
+  //Serial.print("Envelope Number set to: ");
+  //Serial.println(PING, BIN);
 }

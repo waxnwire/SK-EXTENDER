@@ -34,8 +34,8 @@
 #define PROGRAM_RHYTHM_MARCH      26 //SK5,8
 #define PROGRAM_RHYTHM_BOSSA      27 //SK5,8
 #define PROGRAM_RHYTHM_SAMBA      28 //SK5,8
-#define PROGRAM_RHYTHM_SLOWROCK   29 //SK8
-#define PROGRAM_RHYTHM_WALTZ      30 //SK8
+#define PROGRAM_RHYTHM_SLOWROCK   29 //SK5,8
+#define PROGRAM_RHYTHM_WALTZ      30 //S5,8
 
 
 #define PROGRAM_SAMPLE_SOUND_1  17
@@ -106,5 +106,7 @@
 
 
 #define SAMPLE_CC 20
+#define ENVELOPE_CC 21
+#define OCTAVE_CC 22
 // --------------------------------------
 

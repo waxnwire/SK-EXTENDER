@@ -31,4 +31,7 @@ void setKeyboardThroughToCPU(bool enable);
 bool getKeyboardThroughToCPU();
 void setAutoPowerOff(int value);
 
+void writeMIDICC(int ccNumber, int ccValue);
+void writeMIDIProgram(int programNumber);
+
 #endif

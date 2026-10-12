@@ -118,6 +118,7 @@ void manageDebugInput() {
         noteChange = !noteChange; // Toggle the note change debug flag
     } else if(strcmp(debugBuffer, "midi") == 0) {
         midiIn = !midiIn; // Toggle the MIDI input debug flag
+        midiOut = !midiOut; // Toggle the MIDI output debug flag
     }else if(strcmp(debugBuffer, "env1") == 0) {
         setEnvelope(0);
     }else if(strcmp(debugBuffer, "env2") == 0) {
