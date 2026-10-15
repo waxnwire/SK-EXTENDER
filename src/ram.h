@@ -15,6 +15,10 @@ void clearRAM();
 void setRAMWritten(bool written);
 int isRAMWritten(); // returns the binary
 int isRAMWritten(int sample); // returns the binary
+void setBankMode(bool mode);
+bool getBankMode();
+void setBank(int bank);
+int getBank();
 bool getRAMWritten(int sample);
 bool getRAMWritten();
 

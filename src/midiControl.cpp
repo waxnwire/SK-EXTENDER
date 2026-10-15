@@ -397,7 +397,10 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 1");
         }
-        setSampleDisplay(0, false);
+        if(!getBankMode())
+          setSampleDisplay(0, false);
+        else
+          setBank(1);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
       }
       
@@ -571,7 +574,10 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 2");
         }
-        setSampleDisplay(1, false);
+        if(!getBankMode())
+          setSampleDisplay(1, false);
+        else
+          setBank(2);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_2);
       }
     }
@@ -729,7 +735,10 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 3");
         }
-        setSampleDisplay(2, false);
+        if(!getBankMode())
+          setSampleDisplay(2, false);
+        else
+          setBank(3);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_3);
       }
     }
@@ -876,7 +885,10 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 4");
         }
-        setSampleDisplay(3, false);
+        if(!getBankMode())
+          setSampleDisplay(3, false);
+        else
+          setBank(4);
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_4);
       }
     }

@@ -61,7 +61,12 @@ void setup() {
   delay(100); // Wait for serial to initialize
   setupPorts();
   //delay(100); // Wait for ports to stabilize
-  
+  setupRAM();
+  if(getCasioModel()==5 || getCasioModel()==8){
+    setBankMode(true); //default to bank mode for SK5 & SK8
+    setBank(1); //default to bank 1 for SK5 & SK8
+    setInternalSample(0); //default to sample 1 for SK5 & SK8
+  }
   setupEnvelope();
   enableEnvelope(false); //default envelope 0
 
@@ -69,7 +74,7 @@ void setup() {
   printMenu();
   printValue();
   initButtons();
-  setupRAM();
+  
   setWriteProtect(false); //enable RAM writing at start
   setupOctave();
   
@@ -94,6 +99,7 @@ void loop() {
   if (menuChanged()==DISPLAY_UPDATE){
     printMenu();
     setMenuChanged(DISPLAY_NO_UPDATE);
+    setValueChanged(DISPLAY_NO_UPDATE);
   }else if(menuChanged()==DISPLAY_FLASH){
     if(flashState==2)
       flashMenu();
@@ -102,7 +108,7 @@ void loop() {
   }
   if(valueChanged()==DISPLAY_UPDATE){
     printValue();
-    setValueChanged(DISPLAY_UPDATE);
+    setValueChanged(DISPLAY_NO_UPDATE);
   }else if(valueChanged()==DISPLAY_FLASH){
     if(flashState== 2)
       flashValue();

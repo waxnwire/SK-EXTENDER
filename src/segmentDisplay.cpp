@@ -76,7 +76,10 @@ void setupMenu(){
   }
   //Sample/Synth Change (0-63) - id is 0
   menuItems[0].menuChar=0b01011011; // S
-  menuItems[0].menuSize=64;
+  if(getBankMode())
+    menuItems[0].menuSize=16; // 4 banks of 16 samples each
+  else
+    menuItems[0].menuSize=64;
   menuItems[0].menuOffset=1; //start at 1 instead of 0
   //Envelope (0-4)
   menuItems[1].menuChar=0b01001111; // E
@@ -215,9 +218,14 @@ void printActualValue(){
     // convert alphanumeric to the binary representation for the MAX7219 using a matrix
     ones = digits[ones]; 
     tens = digits[tens];
+    // If it is SAMPLE/SYNTH change, add a dot below the ones if the sample is already written
     if(menuItems[currentMenuItem].id == 0){
       // if displaying sample add a dot below the ones IF the samples is currently recorded
-      ones = ones | isRAMWritten(value);
+      int sample = value; //convert to 0-63
+      if(getBankMode()){
+        sample = (getBank()-1)*16 + sample; //convert to 0-63
+      }
+      ones = ones | isRAMWritten(sample);
       // if displaying sample add a dot below the tens IF write protect is on
       if(getWriteProtect()){
         //Write Protect is true. Decimal is ON
@@ -287,6 +295,7 @@ void receiveEncoderChange(int encoderStep){
         currentMenuItem=0;
       }
       updateMenu=DISPLAY_FLASH;
+      updateValue=DISPLAY_UPDATE;
       break;
     case 3://navigating sub menu
       Serial.println("navigating sub menu");
@@ -295,6 +304,7 @@ void receiveEncoderChange(int encoderStep){
         currentMenuItem=menuMainSize; //go back to first sub menu item
       }
       updateMenu=DISPLAY_FLASH;
+      updateValue=DISPLAY_UPDATE;
       break;
     case 4: // editing sub value
       menuItems[currentMenuItem].currentSelection = menuItems[currentMenuItem].currentSelection+encoderStep;
@@ -402,6 +412,9 @@ void confirmValue(int m, int v){
       //Sample/Synth Change
       Serial.print("Set Sample/Synth to ");
       Serial.println(v);
+      if(getBankMode()){
+        v = (getBank()-1)*16 + v; //convert to 0-63
+      }
       setAddress(v);
       writeMIDICC(SAMPLE_CC, v); //send CC 32 to set sample/synth
       break;
@@ -471,6 +484,13 @@ void setSampleDisplay(int sample, bool fromMIDI){
   currentMenuItem=0; //switch to Sample/Synth menu item
   updateMenu=DISPLAY_UPDATE;
   updateValue=DISPLAY_UPDATE;
+  Serial.print("Set Sample/Synth (from MIDI) to ");
+  Serial.println(sample);
+  if(getBankMode()){
+    int bank = (sample / 16) + 1; //convert to 1-4
+    setBank(bank);
+    sample = sample % 16; //convert to 0-15
+  }
   if(fromMIDI)
     confirmValue(0, sample);
   else
