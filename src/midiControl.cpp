@@ -255,12 +255,15 @@ bool selectLinesChanged() {
     return false;
   }
   //Debounce: ignore if change happened too soon after last one
+  
   unsigned long now = micros();
+  /*
   if (now - lastSelectChangeTime < SELECT_DEBOUNCE_US) {
     //Serial.println("bounce: ");
     //Serial.println(newSelectByte,BIN);
     return false; // ignore bounce
   }
+  */
   // near the top, after the "hasn't changed" early return and the debounce check:
   uint16_t effective = newSelectByte;
   if ((newSelectByte & (newSelectByte - 1)) != 0) {            // more than one line high
@@ -364,12 +367,12 @@ void readMatrix(int s, int d){
           Serial.println("SK1: memory play");
         }
         writeMIDIProgram(PROGRAM_MEMORY_PLAY);
-        if(casioModel==5 || casioModel==8){
+      }
+      if(casioModel==5 || casioModel==8){
           if(printButtonPress()){
             Serial.println("SK5/8: piano");
           }
         writeMIDIProgram(PROGRAM_PIANO);
-        }
       }
     }
     if(s==2){
@@ -411,15 +414,9 @@ void readMatrix(int s, int d){
           Serial.println("SK1: NA1-4");
         }
       }
-      if(casioModel==5){
+      if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK5: Memory Stop");
-        }
-        writeMIDIProgram(PROGRAM_MEMORY_STOP);
-      }
-      if(casioModel==8){
-        if(printButtonPress()){
-          Serial.println("SK8: Memory Stop");
+          Serial.println("SK5/8: Memory Stop");
         }
         writeMIDIProgram(PROGRAM_MEMORY_STOP);
       }
@@ -1126,8 +1123,8 @@ void writeDataLines(){
         PORTA = activeDataMasks[currentSelectLine] & 0x0F; // set PORTA0-3 (data) to the bits that are set
 
         activeDataMasks[currentSelectLine] &= 0xF0; // clear the lower 4 bits after writing
-        //DDRA = 0x00; // set PORTA0-3 (data) back to input
-        //PORTA = 0x00; // set PORTA0-3 (data) back to no pull-ups
+        DDRA = 0x00; // set PORTA0-3 (data) back to input
+        PORTA = 0x00; // set PORTA0-3 (data) back to no pull-ups
     }
 
     // Notes
@@ -1164,8 +1161,8 @@ void storeDataBitOff(int selectLine, int dataLine){
 
 void readDataLines(){
   /* READ THE (KEYBOARD & BUTTON) DATA LINES*/
-  DDRA = 0x00; // set PORT A [data] to input
-  PORTA = 0x00; //set PORT A [data lines] to no pull ups
+  //DDRA = 0x00; // set PORT A [data] to input
+  //PORTA = 0x00; //set PORT A [data lines] to no pull ups
   uint8_t a = PINA;
   // IF the current selectline is greater than 7 switch PORT C to input and read PORTC bits 4-7
   if(currentSelectLine>7){
@@ -1190,7 +1187,7 @@ void readDataLines(){
               // BIT HAS GONE HIGH, and it is a NOTE
               if(sendKeyboardDataLineToCPU)
                 storeDataBitOn(currentSelectLine,bitIndex);
-              writeMIDImessage(MIDI_NOTE_ON, noteIntArray[currentSelectLine][bitIndex-4], 127);
+              //writeMIDImessage(MIDI_NOTE_ON, noteIntArray[currentSelectLine][bitIndex-4], 127);
             }else{
               /* BIT HAS GONE HIGH and it is a CC
                * No need to store this data bit as it is momentary
@@ -1205,7 +1202,7 @@ void readDataLines(){
               // BIT HAS GONE LOW and it is a NOTE
               if(sendKeyboardDataLineToCPU)
                 storeDataBitOff(currentSelectLine,bitIndex);
-              writeMIDImessage(MIDI_NOTE_OFF, noteIntArray[currentSelectLine][bitIndex-4], 127);
+              //writeMIDImessage(MIDI_NOTE_OFF, noteIntArray[currentSelectLine][bitIndex-4], 127);
             }
         }
 
@@ -1228,7 +1225,7 @@ void autoPowerOff(int value) {
 }
 void writeMIDImessage(int command, int MIDInote, int MIDIvelocity) {
   byte status = (command ? 0x90 : 0x80) | (midiOutChannel & 0x0F); // Note On or Note Off
-  Serial1.write(command);//send note on or note off command 
+  Serial1.write(status);//send note on or note off command 
   Serial1.write(MIDInote);//send pitch data
   Serial1.write(MIDIvelocity);//send velocity data
   if(printMIDIout()){
@@ -1273,6 +1270,8 @@ void checkMIDI() {
         byte noteByte = Serial1.read(); 
         byte velocityByte = Serial1.read();
         int noteInt = noteByte - 53;
+        if(noteInt < 0 || noteInt >= 32)
+          break;
         if (velocityByte > 0) {
           storeDataBitOn(noteSelectListInt[noteInt], noteDataListInt[noteInt]);
         } else {
@@ -1286,6 +1285,8 @@ void checkMIDI() {
         byte noteByte = Serial1.read(); 
         byte velocityByte = Serial1.read(); // usually ignored for Note Off
         int noteInt = noteByte - 53;
+        if(noteInt < 0 || noteInt >= 32)
+          break;
         storeDataBitOff(noteSelectListInt[noteInt], noteDataListInt[noteInt]);
         break;
       }

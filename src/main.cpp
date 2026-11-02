@@ -33,12 +33,11 @@
 #include "controls.h"
 #include "midiControl.h"
 #include "ram.h"
-#include "envelope.h"
-#include "octave.h"
 #include "debug.h"
 
 void dataLineDuplication();
 void diagPorts();
+void updateDisplay();
 
 /* diagnostic*/
 // Track last-seen values for each port
@@ -47,9 +46,12 @@ uint8_t lastC = 0xFF;
 uint8_t lastF = 0xFF;
 bool firstRun = true;
 
-#define DISPLAY_NO_UPDATE 0
-#define DISPLAY_UPDATE    1
-#define DISPLAY_FLASH     2
+#define DISPLAY_NO_UPDATE   0
+#define DISPLAY_UPDATE      1
+#define DISPLAY_FLASH       2
+#define DISPLAY_BLANK       3
+#define DISPLAY_FLASH_WAIT  4
+#define DISPLAY_BLANK_WAIT  5
 
 // === Arduino Setup ===
 void setup() {
@@ -57,7 +59,7 @@ void setup() {
   Serial.begin(115200);
   Serial.println("test 2");
   SPI.begin();
-  setDefaultClock(0); //set default clock for octave control lines
+  setDefaultClock(true); //set to default clock while turning on.
   delay(100); // Wait for serial to initialize
   setupPorts();
   //delay(100); // Wait for ports to stabilize
@@ -70,6 +72,7 @@ void setup() {
   setupEnvelope();
   enableEnvelope(false); //default envelope 0
 
+  setAutoPowerOff(1); //default to no auto power off
   initDisplay();
   printMenu();
   printValue();
@@ -77,46 +80,60 @@ void setup() {
   
   setWriteProtect(false); //enable RAM writing at start
   setupOctave();
-  
+
+  setDefaultClock(false); // set to LTC clock now
+  setOctaveDisplay(4); //set default octave for octave control lines  
 
 }
 
 void loop() {
-  debugLoop();
-  handleEncoder();
-  handleEncoderSwitch();
-  
-  checkMIDI();
-  //dataLineDuplication();
-  //diagPorts();
-  
   if(selectLinesChanged()){
     readDataLines();
     writeDataLines();
   }
-  // Refresh display only if needed
-  uint8_t flashState = getFlashState();
-  if (menuChanged()==DISPLAY_UPDATE){
-    printMenu();
-    setMenuChanged(DISPLAY_NO_UPDATE);
-    setValueChanged(DISPLAY_NO_UPDATE);
-  }else if(menuChanged()==DISPLAY_FLASH){
-    if(flashState==2)
-      flashMenu();
-    else if(flashState == 1)
+  //checkMIDI();
+
+  
+  //handleEncoder();
+  //handleEncoderSwitch();
+  
+  //Refresh display only if needed
+  //updateDisplay();
+  debugLoop();
+}
+void updateDisplay() {
+  checkFlashState(); // first update the flash state timer.
+  switch(menuChanged()){
+    case DISPLAY_UPDATE:
       printMenu();
-  }
-  if(valueChanged()==DISPLAY_UPDATE){
-    printValue();
-    setValueChanged(DISPLAY_NO_UPDATE);
-  }else if(valueChanged()==DISPLAY_FLASH){
-    if(flashState== 2)
-      flashValue();
-    else if(flashState== 1)
+      setMenuChanged(DISPLAY_NO_UPDATE);
       printValue();
+      setValueChanged(DISPLAY_NO_UPDATE);
+      break;
+    case DISPLAY_FLASH:
+      printMenu();
+      setMenuChanged(DISPLAY_FLASH_WAIT);
+      break;
+    case DISPLAY_BLANK:
+      flashMenu();
+      setMenuChanged(DISPLAY_BLANK_WAIT);
+      break;
+  }
+  switch(valueChanged()){
+    case DISPLAY_UPDATE:
+      printValue();
+      setValueChanged(DISPLAY_NO_UPDATE);
+      break;
+    case DISPLAY_FLASH:
+      printValue();
+      setValueChanged(DISPLAY_FLASH_WAIT);
+      break;
+    case DISPLAY_BLANK:
+      flashValue();
+      setValueChanged(DISPLAY_BLANK_WAIT);
+      break;
   }
 }
-
 /* TEMP CODE*/
 void dataLineDuplication(){
   // Step 1: Read bits PA4..PA7

@@ -12,7 +12,7 @@ void clearDisplay();
 void printMenu(); // prints the actual value
 void printValue(); // 
 
-uint8_t getFlashState(); // returns 0 if no change needed, 1 if print value, 2 if print blanks
+void checkFlashState(); // returns 0 if no change needed, 1 if print value, 2 if print blanks
 
 void flashMenu(); // prints a blank
 void flashValue();

@@ -19,7 +19,7 @@ void setupOctave() {
 }
 void setDefaultClock(bool clock) {
   // Set the default clock for the octave control lines
-  if(clock)
+  if(!clock)
     setOctave(currentOctave);
   else
    PORTD &= ~0b11100000; // Clear PD5, PD6, PD7 to set default octave (000)
