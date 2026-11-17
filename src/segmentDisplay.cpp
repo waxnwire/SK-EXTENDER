@@ -1,4 +1,3 @@
-// display.cpp
 /*
  * ATMEGA128
  * PORTS
@@ -7,7 +6,6 @@
  * PE4 = DIN
 */
 
-//#include <cstdint>
 #define LOAD 3   // PE3
 #define CLK  2   // PE2
 #define DIN  4   // PE4
@@ -412,7 +410,7 @@ void confirmValue(int m, int v){
       if(getBankMode()){
         v = (getBank()-1)*16 + v; //convert to 0-63
       }
-      setAddress(v);
+      setRAMAddress(v);
       writeMIDICC(SAMPLE_CC, v); //send CC 32 to set sample/synth
       break;
     case 1:
@@ -472,6 +470,13 @@ void confirmValue(int m, int v){
  * Display is set to update the menu and value, but not to flash
  * The menu then updates the value by calling the function
 */
+void setSampleDisplay(){
+  //CALL this if the sample button is pressed so we can see what sample (bank) is currently selected
+  activeMenu=1; //switch to main menu
+  currentMenuItem=0; //switch to Sample/Synth menu item
+  updateMenu=DISPLAY_UPDATE;
+  updateValue=DISPLAY_UPDATE;
+}
 void setSampleDisplay(int sample, bool fromMIDI){
   /* 
    * only confirm value if it is from MIDI

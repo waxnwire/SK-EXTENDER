@@ -31,6 +31,7 @@ void receiveEncoderRelease(bool encoderPressed);
 void receiveEncoderHold(); // holding the encoder down will flash value + menu faster to indicate changing between menu and sub menu
 
 void setSampleDisplay(int sample, bool fromMIDI);
+void setSampleDisplay(); // this one literally just updates the display to show the current sample (bank) without changing anything
 void setEnvelopeDisplay(int envelope);
 void setOctaveDisplay(int octave);
 

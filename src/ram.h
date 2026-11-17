@@ -6,8 +6,8 @@
 #include <Arduino.h>
 
 void setupRAM();
-void setAddress(int address);
-int getAddress();
+void setRAMAddress(int address);
+int getRAMAddress();
 void setWriteProtect(bool writeProtect);
 bool getWriteProtect();
 void clearRAM();
@@ -21,5 +21,8 @@ void setBank(int bank);
 int getBank();
 bool getRAMWritten(int sample);
 bool getRAMWritten();
+
+void setSampleActive(int sample, bool active);
+bool getSampleActive(int sample);
 
 #endif

@@ -82,7 +82,7 @@ void setup() {
   setupOctave();
 
   setDefaultClock(false); // set to LTC clock now
-  setOctaveDisplay(4); //set default octave for octave control lines  
+  setOctaveDisplay(2); //set default octave for octave control lines  
 
 }
 
@@ -91,14 +91,15 @@ void loop() {
     readDataLines();
     writeDataLines();
   }
-  //checkMIDI();
+  checkMIDI();
 
   
-  //handleEncoder();
-  //handleEncoderSwitch();
+  handleEncoder();
+  handleEncoderSwitch();
   
   //Refresh display only if needed
-  //updateDisplay();
+  updateDisplay();
+  
   debugLoop();
 }
 void updateDisplay() {

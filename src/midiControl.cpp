@@ -94,6 +94,8 @@ void writeMIDImessage(int command, int MIDInote, int MIDIvelocity);
 void handleCC(byte ccNumber, byte ccValue);
 void handlePC(byte programNumber);
 void printPorts();
+void sampleButtonPressed(int buttonNumber);
+void sampleRecordPressed(bool longPress);
 
 void printEventBuffer(){
   Serial.println("=== EVENT BUFFER ===");
@@ -390,23 +392,13 @@ void readMatrix(int s, int d){
       }
     }
     if(s==3){
-      if(casioModel==1){
+      if(casioModel==1 || casioModel==5 || casioModel==8){
         if(printButtonPress()){
           Serial.println("sampling sound");
         }
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
+        sampleButtonPressed(1); // sample 1
       }
-      if(casioModel==5 || casioModel==8){
-        if(printButtonPress()){
-          Serial.println("SK5/8: Sample 1");
-        }
-        if(!getBankMode())
-          setSampleDisplay(0, false);
-        else
-          setBank(1);
-        writeMIDIProgram(PROGRAM_SAMPLE_SOUND_1);
-      }
-      
     }
     if(s==4){
       if(casioModel==1){
@@ -432,7 +424,8 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("S5/8: Sample Normal");
         }
-        setRAMWritten(true); // mark the current RAM address as written
+        sampleRecordPressed(false); // normal length record
+        //setRAMWritten(true); // mark the current RAM address as written
         writeMIDIProgram(PROGRAM_SAMPLING_NORMAL);
       }
     }
@@ -482,6 +475,7 @@ void readMatrix(int s, int d){
           Serial.println("Sampling");
         }
         writeMIDIProgram(PROGRAM_SAMPLING_NORMAL);
+        sampleRecordPressed(false); // normal length record
       }
       if(casioModel==5){
         if(printButtonPress()){
@@ -571,10 +565,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 2");
         }
-        if(!getBankMode())
-          setSampleDisplay(1, false);
-        else
-          setBank(2);
+        sampleButtonPressed(2); // sample 2
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_2);
       }
     }
@@ -602,9 +593,9 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample Long");
         }
+        sampleRecordPressed(true); // long length record
         writeMIDIProgram(PROGRAM_SAMPLING_LONG);
       }
-      
     }
     if(s==6){
       if(casioModel==1){
@@ -732,10 +723,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 3");
         }
-        if(!getBankMode())
-          setSampleDisplay(2, false);
-        else
-          setBank(3);
+        sampleButtonPressed(3); // sample 3
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_3);
       }
     }
@@ -882,10 +870,7 @@ void readMatrix(int s, int d){
         if(printButtonPress()){
           Serial.println("SK5/8: Sample 4");
         }
-        if(!getBankMode())
-          setSampleDisplay(3, false);
-        else
-          setBank(4);
+        sampleButtonPressed(4); // sample 4
         writeMIDIProgram(PROGRAM_SAMPLE_SOUND_4);
       }
     }
@@ -981,7 +966,7 @@ void readMatrix(int s, int d){
       }
       if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK5/8: Sample Pade 1");
+          Serial.println("SK5/8: Sample Pad 1");
         }
         writeMIDIProgram(PLAY_SAMPLE_PAD_1);
       }
@@ -1023,7 +1008,7 @@ void readMatrix(int s, int d){
       }
       if(casioModel==5 || casioModel==8){
         if(printButtonPress()){
-          Serial.println("SK5/8: Sample Pade 2");
+          Serial.println("SK5/8: Sample Pad 2");
         }
         writeMIDIProgram(PLAY_SAMPLE_PAD_2);
       }
@@ -1110,6 +1095,29 @@ void readMatrix(int s, int d){
     }
     break;
   }
+}
+
+void sampleButtonPressed(int buttonNumber){
+  /* This manages any sample button presses on the SK1/5/8 keyboards
+   * NOTE pressing a button does not automatically trigger a sample, it just sets the sample pad to be triggered on the next note press
+  */
+  if(casioModel==1){
+    //SK 1 only 1 sample pad, so ignore buttonNumber
+  }else{
+    if(!getBankMode()){
+      //setSampleDisplay(0, false);
+    }else{
+      setBank(buttonNumber); // set the bank to the sample number pressed
+      setSampleDisplay(); // update the display to show the current sample bank
+    }
+  }
+}
+void sampleRecordPressed(bool longRecord){
+  /* This manages any sample record button presses on the SK1/5/8 keyboards
+   * SK5 & 8 have a long and normal mode. Long means Sample 1+2 or 3+4 are joined together to make a longer sample. Normal means they are separate.
+   * SK1 only has a normal mode, so longRecord is ignored.
+  */
+  setRAMWritten(true); // mark the current RAM address as written
 }
 
 void writeDataLines(){
@@ -1251,7 +1259,6 @@ void writeMIDIProgram(int programNumber) {
   Serial.print("MIDI PC: ");
   Serial.println(programNumber);
 }
-
 
 void checkMIDI() {
   while (Serial1.available() > 0) {

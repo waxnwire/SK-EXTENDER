@@ -1,5 +1,6 @@
 #include "ram.h"
 #include "midiControl.h"
+#include "settings.h"
 /*
  * PB0 - RAM_Write Enables
  * PB2-7 = RAM Address Lines for CASIO SK1
@@ -8,10 +9,14 @@
 
 bool ramWritten[64] = {false}; // Track which RAM addresses have been written to. For SK1, this is 64 samples. 
 
+bool sampleIsActive[4] = {false}; // For SK5 & SK8, track which of the 4 sample pads are active. 
+// A pad is only active once a sample is written (even if WRITE PROTECT)
+
 uint8_t currentRAMAddress = 0; // value from 0-63 for SK1, 0-15 for SK5 & SK8
 bool bankMode = false; // false = bank 0, true = bank 1 --> SK5&8 probably make sense with banks
 int bank = 1; // current bank for SK5 & SK8 (1-4)
 // For SK5 & SK8, this is currentRAMAddress x Bank to make 64 values
+
 void setBank(int b) {
   if(b<1 || b>4){
     Serial.println("Error: Bank out of range (1-4)");
@@ -38,6 +43,12 @@ void setupRAM() {
   DDRB |= 0b00000001; // Set PB0 as output for RAM_Write Enable
   // Set PB2-7 as outputs for RAM Address Lines
   DDRB |= 0b11111100; // Set PB2-PB7 as outputs
+  /*
+   * Load the RAM written status from EEPROM or initialize it to false for all addresses
+  */
+  for (int i = 0; i < 64; i++) {
+    ramWritten[i] = getRAMWritten(i); // Load from EEPROM or set to false
+  }
 }
 void setRAMWritten(bool written) {
   Serial.print("writing to RAM address: ");
@@ -45,6 +56,7 @@ void setRAMWritten(bool written) {
   Serial.print("writing bank: ");
   Serial.println(bank);
   ramWritten[currentRAMAddress*bank] = written;
+  storeRAMWritten(currentRAMAddress*bank, written); // Store the status in EEPROM
 }
 bool getRAMWritten(){
   return ramWritten[currentRAMAddress];
@@ -72,8 +84,8 @@ void clearRAM() {
   // Clear the RAM by writing zeros to all addresses
   PORTB = (PORTB & 0b00000011); // Clear address lines PB2-PB7
 }
-void setAddress(int address) {
-  Serial.print("setAddress in ram.cpp called with address: ");
+void setRAMAddress(int address) {
+  Serial.print("setRAMAddress in ram.cpp called with address: ");
   Serial.println(address);
   // Set the RAM address lines (PB2-PB7)
   currentRAMAddress = address; // Store the current RAM address
@@ -109,7 +121,7 @@ void setAddress(int address) {
   Serial.print("RAM Address set to: ");
   Serial.println(PORTB,BIN);
 }
-int getAddress() {
+int getRAMAddress() {
   // Get the current RAM address from PB2-PB7
   return (PORTB >> 2) & 0b00111111;
 }

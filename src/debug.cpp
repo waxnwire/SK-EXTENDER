@@ -131,7 +131,7 @@ void manageDebugInput() {
         enableEnvelope(true);
     }else if(strcmp(debugBuffer, "ram") == 0) {
         setWriteProtect(true);
-        setAddress(4);
+        setRAMAddress(4);
     }else if(strcmp(debugBuffer, "oct0") == 0) {
         setOctave(0);
     }else if(strcmp(debugBuffer, "oct3") == 0) {
