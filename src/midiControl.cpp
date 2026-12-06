@@ -12,6 +12,8 @@
 #include "ram.h"
 #include "debug.h"
 #include "segmentDisplay.h"
+#include "envelope.h"
+#include "octave.h"
 
 uint8_t casioModel = 1; // 1=SK1, 5=SK5, 8=SK8 --> this is for mapping the buttons
 void setCasioModel(uint8_t model){
@@ -1195,7 +1197,7 @@ void readDataLines(){
               // BIT HAS GONE HIGH, and it is a NOTE
               if(sendKeyboardDataLineToCPU)
                 storeDataBitOn(currentSelectLine,bitIndex);
-              //writeMIDImessage(MIDI_NOTE_ON, noteIntArray[currentSelectLine][bitIndex-4], 127);
+              writeMIDImessage(MIDI_NOTE_ON, noteIntArray[currentSelectLine][bitIndex-4], 127);
             }else{
               /* BIT HAS GONE HIGH and it is a CC
                * No need to store this data bit as it is momentary
@@ -1210,7 +1212,7 @@ void readDataLines(){
               // BIT HAS GONE LOW and it is a NOTE
               if(sendKeyboardDataLineToCPU)
                 storeDataBitOff(currentSelectLine,bitIndex);
-              //writeMIDImessage(MIDI_NOTE_OFF, noteIntArray[currentSelectLine][bitIndex-4], 127);
+              writeMIDImessage(MIDI_NOTE_OFF, noteIntArray[currentSelectLine][bitIndex-4], 127);
             }
         }
 
@@ -1262,7 +1264,8 @@ void writeMIDIProgram(int programNumber) {
 
 void checkMIDI() {
   while (Serial1.available() > 0) {
-    //Serial.print("MIDI data received: ");
+    //if(printMIDIin())
+      //Serial.print("MIDI data received: ");
     byte commandByte = Serial1.read();
     
     byte status = commandByte & 0xF0;   // upper nibble = message type
@@ -1277,6 +1280,8 @@ void checkMIDI() {
         byte noteByte = Serial1.read(); 
         byte velocityByte = Serial1.read();
         int noteInt = noteByte - 53;
+        if(printMIDIin())
+          Serial.print("MIDI Note On: "); Serial.print(noteByte); Serial.print(" Velocity: "); Serial.println(velocityByte);
         if(noteInt < 0 || noteInt >= 32)
           break;
         if (velocityByte > 0) {
@@ -1302,6 +1307,7 @@ void checkMIDI() {
         while (Serial1.available() < 2); 
         byte ccNumber = Serial1.read(); 
         byte ccValue  = Serial1.read();
+        //Serial.print("MIDI CC: "); Serial.print(ccNumber); Serial.print(" Value: "); Serial.println(ccValue);
         handleCC(ccNumber, ccValue);
         break;
       }
@@ -1320,12 +1326,37 @@ void handleCC(byte ccNumber, byte ccValue) {
   Serial.print(ccNumber);
   Serial.print(" Value: ");
   Serial.println(ccValue);
-  if(ccNumber == SAMPLE_CC) {
-    Serial.print("Set Sample/Synth to ");
-    Serial.println(ccValue);
-    if(ccValue < 64){
+  switch(ccNumber) {
+    case SAMPLE_CC:
+      //scale the ccValue to 0-127 range to either 0-63 or 0-15 depending on the keyboard model
+      if(casioModel==1){
+        ccValue = ccValue / 2; // scale to 0-63
+      }else{
+        ccValue = ccValue / 8; // scale to 0-15
+      }
       setSampleDisplay(ccValue, true);
-    }
+    break;
+    case BANK_CC:
+      Serial.print("Set Bank to ");
+      //scale the ccValue to 0-127 range to either 0-3 if not CasioSK1
+      if(casioModel!=1)
+        ccValue = ccValue / 32; // scale to 0-3
+      setBank(ccValue);
+    break;
+    case ENVELOPE_CC:
+      Serial.print("Set Envelope to ");
+      //scale the ccValue to 0-127 range to either 0-4
+      Serial.println(ccValue);
+      ccValue = ccValue / 25; // scale to 0-4
+      setEnvelope(ccValue);
+    break;
+    case OCTAVE_CC:
+      Serial.print("Set Octave to ");
+      //scale the ccValue to 0-127 range to either 0-5
+      Serial.println(ccValue);
+      ccValue = ccValue / 25; // scale to 0-5
+      setOctave(ccValue);
+    break;
   }
 }
 

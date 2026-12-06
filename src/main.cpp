@@ -62,13 +62,14 @@ void setup() {
   setDefaultClock(true); //set to default clock while turning on.
   delay(100); // Wait for serial to initialize
   setupPorts();
-  //delay(100); // Wait for ports to stabilize
+  delay(100); // Wait for ports to stabilize
   setupRAM();
   if(getCasioModel()==5 || getCasioModel()==8){
     setBankMode(true); //default to bank mode for SK5 & SK8
     setBank(1); //default to bank 1 for SK5 & SK8
     setInternalSample(0); //default to sample 1 for SK5 & SK8
   }
+  delay(100); // Wait for RAM to stabilize
   setupEnvelope();
   enableEnvelope(false); //default envelope 0
 
@@ -83,7 +84,7 @@ void setup() {
 
   setDefaultClock(false); // set to LTC clock now
   setOctaveDisplay(2); //set default octave for octave control lines  
-
+  delay(1000);
 }
 
 void loop() {
@@ -93,13 +94,11 @@ void loop() {
   }
   checkMIDI();
 
-  
   handleEncoder();
   handleEncoderSwitch();
   
   //Refresh display only if needed
   updateDisplay();
-  
   debugLoop();
 }
 void updateDisplay() {

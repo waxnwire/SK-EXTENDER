@@ -51,7 +51,7 @@ bool printMIDIout() {
     // Implement your MIDI output printing logic here
     return midiOut; // Placeholder return value
 }
-bool printMidiIn() {
+bool printMIDIin() {
     // Implement your MIDI input printing logic here
     return midiIn; // Placeholder return value
 }
@@ -70,7 +70,7 @@ void setPrintButtonPress(bool value) {
 void setPrintNotes(bool value) {
     noteChange = value;
 }
-void setPrintMidiIn(bool value) {
+void setPrintMIDIin(bool value) {
     midiIn = value;
 }
 void setPrintMIDIout(bool value) {

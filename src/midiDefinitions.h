@@ -108,5 +108,6 @@
 #define SAMPLE_CC 20
 #define ENVELOPE_CC 21
 #define OCTAVE_CC 22
+#define BANK_CC 23
 // --------------------------------------
 
