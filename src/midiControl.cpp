@@ -184,20 +184,20 @@ void setupPortF() {
   PORTF = 0x00;
 
   delay(50); // let lines settle
-  Serial.println("--- PORTF & system status ---");
-  Serial.print("MCUCSR = ");
-  Serial.println(MCUCSR, BIN);
+  //Serial.println("--- PORTF & system status ---");
+  //Serial.print("MCUCSR = ");
+  //Serial.println(MCUCSR, BIN);
 
 
-  Serial.print("DDRF = "); Serial.println(DDRF, BIN);
-  Serial.print("PORTF = "); Serial.println(PORTF, BIN);
-  Serial.print("PINF = "); Serial.println(PINF, BIN);
-  Serial.println("=== SINGLE PIN DEBUG START ===");
-  Serial.print("ASSR=");
-  Serial.println(ASSR, BIN);
+  //Serial.print("DDRF = "); Serial.println(DDRF, BIN);
+  //Serial.print("PORTF = "); Serial.println(PORTF, BIN);
+  //Serial.print("PINF = "); Serial.println(PINF, BIN);
+  //Serial.println("=== SINGLE PIN DEBUG START ===");
+  //Serial.print("ASSR=");
+  //Serial.println(ASSR, BIN);
 
-  Serial.print("TCCR2=");
-  Serial.println(TCCR2, BIN);
+  //Serial.print("TCCR2=");
+  //Serial.println(TCCR2, BIN);
 
 }
 void setInternalSample(int sample){
@@ -1203,7 +1203,6 @@ void readDataLines(){
                * No need to store this data bit as it is momentary
                * Read & process
               */
-              
               readMatrix(currentSelectLine, bitIndex);
             }
         } else {
@@ -1212,7 +1211,7 @@ void readDataLines(){
               // BIT HAS GONE LOW and it is a NOTE
               if(sendKeyboardDataLineToCPU)
                 storeDataBitOff(currentSelectLine,bitIndex);
-              writeMIDImessage(MIDI_NOTE_OFF, noteIntArray[currentSelectLine][bitIndex-4], 127);
+              writeMIDImessage(MIDI_NOTE_OFF, noteIntArray[currentSelectLine][bitIndex-4], 0);
             }
         }
 
@@ -1234,13 +1233,14 @@ void autoPowerOff(int value) {
   autoPowerOffValue = value;
 }
 void writeMIDImessage(int command, int MIDInote, int MIDIvelocity) {
-  byte status = (command ? 0x90 : 0x80) | (midiOutChannel & 0x0F); // Note On or Note Off
+  byte status = (command & 0xF0) | (midiOutChannel & 0x0F); // Message type and channel
   Serial1.write(status);//send note on or note off command 
   Serial1.write(MIDInote);//send pitch data
   Serial1.write(MIDIvelocity);//send velocity data
   if(printMIDIout()){
     Serial.print("MIDI message sent: ");
-    Serial.print(command); Serial.print(" ");
+    Serial.print("Status: "); Serial.print(status, HEX); Serial.print(" ");
+    Serial.print("Note: ");
     Serial.println(MIDInote); Serial.print(" ");
   }
 }
@@ -1258,8 +1258,12 @@ void writeMIDIProgram(int programNumber) {
   byte status = 0xC0 | (midiOutChannel & 0x0F);
   Serial1.write(status);
   Serial1.write(programNumber & 0x7F);
-  Serial.print("MIDI PC: ");
-  Serial.println(programNumber);
+  if(printMIDIout()){
+    Serial.print("MIDI Program Change sent: ");
+    Serial.print("Status: "); Serial.print(status, HEX); Serial.print(" ");
+    Serial.print("Program: ");
+    Serial.println(programNumber); Serial.print(" ");
+  }
 }
 
 void checkMIDI() {
@@ -1280,8 +1284,6 @@ void checkMIDI() {
         byte noteByte = Serial1.read(); 
         byte velocityByte = Serial1.read();
         int noteInt = noteByte - 53;
-        if(printMIDIin())
-          Serial.print("MIDI Note On: "); Serial.print(noteByte); Serial.print(" Velocity: "); Serial.println(velocityByte);
         if(noteInt < 0 || noteInt >= 32)
           break;
         if (velocityByte > 0) {
@@ -1322,10 +1324,12 @@ void checkMIDI() {
   }
 }
 void handleCC(byte ccNumber, byte ccValue) {
-  Serial.print("CC received: ");
-  Serial.print(ccNumber);
-  Serial.print(" Value: ");
-  Serial.println(ccValue);
+  if(printMIDIin()){
+    Serial.print("CC received: ");
+    Serial.print(ccNumber);
+    Serial.print(" Value: ");
+    Serial.println(ccValue);
+  }
   switch(ccNumber) {
     case SAMPLE_CC:
       //scale the ccValue to 0-127 range to either 0-63 or 0-15 depending on the keyboard model
@@ -1337,23 +1341,29 @@ void handleCC(byte ccNumber, byte ccValue) {
       setSampleDisplay(ccValue, true);
     break;
     case BANK_CC:
-      Serial.print("Set Bank to ");
+      if(printMIDIin()){
+        Serial.print("Set Bank to ");
+      }
       //scale the ccValue to 0-127 range to either 0-3 if not CasioSK1
       if(casioModel!=1)
         ccValue = ccValue / 32; // scale to 0-3
       setBank(ccValue);
     break;
     case ENVELOPE_CC:
-      Serial.print("Set Envelope to ");
-      //scale the ccValue to 0-127 range to either 0-4
-      Serial.println(ccValue);
+      if(printMIDIin()){
+        Serial.print("Set Envelope to ");
+        //scale the ccValue to 0-127 range to either 0-4
+        Serial.println(ccValue);
+      }
       ccValue = ccValue / 25; // scale to 0-4
       setEnvelope(ccValue);
     break;
     case OCTAVE_CC:
-      Serial.print("Set Octave to ");
-      //scale the ccValue to 0-127 range to either 0-5
-      Serial.println(ccValue);
+      if(printMIDIin()){
+        Serial.print("Set Octave to ");
+        //scale the ccValue to 0-127 range to either 0-5
+        Serial.println(ccValue);
+      }
       ccValue = ccValue / 25; // scale to 0-5
       setOctave(ccValue);
     break;
@@ -1362,8 +1372,10 @@ void handleCC(byte ccNumber, byte ccValue) {
 
 void handlePC(byte programNumber) {
   // Change instrument / patch here
-  Serial.print("Program Change received: ");
-  Serial.println(programNumber);
+  if(printMIDIin()){
+    Serial.print("Program Change received: ");
+    Serial.println(programNumber);
+  }
     switch(programNumber){
       // INSTRUMENTS
       case PROGRAM_PIANO: 
