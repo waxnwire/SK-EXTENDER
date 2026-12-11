@@ -1,10 +1,12 @@
 // controls.cpp
 /*
  * ATMEGA128
- * PORTS
- * PE7 = Encoder SW
- * PG3 = EN_CLK
- * PG4 = EN_DT
+ * PORTS (all on PORTE, pull-ups enabled, active LOW)
+ * PE5 = Encoder SW (push button)
+ * PE6 = Encoder CLK
+ * PE7 = Encoder DT
+ * (If turning clockwise goes backwards, swap the two pin numbers below, or change
+ *  the 'false' to 'true' in the encoderBegin() call in initButtons().)
 */
 #include "controls.h"
 #include "segmentDisplay.h"
@@ -12,33 +14,23 @@
 // Rotary Encoder Pins for ATMEGA128
 
 #define ENCODER_SW_PIN   5  // PE5
-#define ENCODER_CLK_PIN  6  // PE7
-#define ENCODER_DT_PIN   7  // PE6
+#define ENCODER_CLK_PIN  6  // PE6
+#define ENCODER_DT_PIN   7  // PE7
 
 #define ENCODER_SW_READ   (PINE & (1 << ENCODER_SW_PIN))
 #define ENCODER_CLK_READ  (PINE & (1 << ENCODER_CLK_PIN))
 #define ENCODER_DT_READ   (PINE & (1 << ENCODER_DT_PIN))
 
-
-
-/* Rotary Encoder Pins for A MEGA
-#define ENCODER_SW_PIN   4  // D7 = PH4
-#define ENCODER_CLK_PIN  5  // D3 = PE5
-#define ENCODER_DT_PIN   5  // D4 = PG5
-
-#define ENCODER_SW_READ   (PINH & (1 << ENCODER_SW_PIN))
-#define ENCODER_CLK_READ  (PINE & (1 << ENCODER_CLK_PIN))
-#define ENCODER_DT_READ   (PING & (1 << ENCODER_DT_PIN))
-*/
-// Timers
-unsigned long lastButtonTime = 0;
-const int debounceDelay = 50;  // Button debounce time
-const int mediumPressTime = 300; // Button held for 0.5 seconds before release is a medium hold
-const int longPressTime = 700; // Button held for 1 second before release is a long hold
-//return values;
-int encoderStep;
-bool encoderPressed = false;
-bool encoderHold = false;
+// Button timing (milliseconds)
+static unsigned long lastButtonTime = 0;  // when the button went down
+static unsigned long releaseTime = 0;     // when the button FIRST went up (before the release was confirmed)
+static const uint16_t debounceDelay = 50;    // a press shorter than this is treated as noise
+static const uint16_t releaseDebounce = 20;  // the button must stay up this long to count as released
+static const uint16_t mediumPressTime = 300; // released after 300 ms or more = medium press
+static const uint16_t longPressTime = 700;   // released after 700 ms or more = long press
+static bool encoderPressed = false;
+static bool encoderHold = false;      // true once receiveEncoderHold() has been sent for this press
+static bool encoderReleasing = false; // button has gone up but we are still checking it is not a bounce
 
 enum EncoderMode : int8_t { ENC_QUARTER = 1, ENC_HALF = 2, ENC_FULL = 4 };
 
@@ -58,8 +50,8 @@ static const int8_t ENC_TABLE[16] = {
          0, -1, +1,  0    // from 3
 };
 
-void encoderBegin(EncoderMode mode = ENC_FULL, bool reversed = false,
-                  uint8_t restState = 0b11) {
+static void encoderBegin(EncoderMode mode = ENC_FULL, bool reversed = false,
+                         uint8_t restState = 0b11) {
     encMode = mode;
     encReversed = reversed;
     encRestState = restState & 3;
@@ -68,19 +60,20 @@ void encoderBegin(EncoderMode mode = ENC_FULL, bool reversed = false,
     encPending = 0;
 }
 void initButtons(){
-  DDRE &= ~(1 << ENCODER_SW_PIN); // PE6 input
-  DDRE &= ~(1 << ENCODER_CLK_PIN); // PG3 input
-  DDRE &= ~(1 << ENCODER_DT_PIN);  // PG4 input
-  PORTE |= (1 << ENCODER_SW_PIN); // Enable pull-up on PE6
-  PORTE |= (1 << ENCODER_CLK_PIN); // Enable pull-up on PG3
-  PORTE |= (1 << ENCODER_DT_PIN);  // Enable pull-up on PG4
+  DDRE &= ~(1 << ENCODER_SW_PIN);  // SW input
+  DDRE &= ~(1 << ENCODER_CLK_PIN); // CLK input
+  DDRE &= ~(1 << ENCODER_DT_PIN);  // DT input
+  PORTE |= (1 << ENCODER_SW_PIN);  // Enable pull-up on SW
+  PORTE |= (1 << ENCODER_CLK_PIN); // Enable pull-up on CLK
+  PORTE |= (1 << ENCODER_DT_PIN);  // Enable pull-up on DT
   encoderPressed=false;
-  //Serial.println("initButtons");
+  encoderReleasing=false;
+  encoderHold=false;
   encoderBegin(ENC_FULL, false, 0b11);
 }
 
 // ISR-safe. Call from a fast poll or from CHANGE interrupts on both pins.
-void encoderUpdate() {
+static void encoderUpdate() {
     uint8_t cur = (ENCODER_CLK_READ ? 2 : 0) | (ENCODER_DT_READ ? 1 : 0);
     if (cur == encPrev) return;
     int8_t step = ENC_TABLE[(encPrev << 2) | cur];
@@ -108,15 +101,15 @@ void handleEncoder() {
 void handleEncoderSwitch() {
     bool btn = ENCODER_SW_READ;
     if (!btn){
-        //button is down
-        //ignore if already pressed
-        if(!encoderPressed){
-          encoderPressed=true;
-          lastButtonTime=millis();
+        // Button is down
+        encoderReleasing = false;   // if we were checking a release, it was only a bounce - cancel it
+        if(!encoderPressed){        // first moment the button went down
+          encoderPressed = true;
+          encoderHold = false;
+          lastButtonTime = millis();
         }
-        // button is still down
-        // change the flash rate to show a long press is about to happen
-        if(encoderPressed && !encoderHold){
+        // Still down: after the medium-press time, tell the menu (it changes the flash rate)
+        if(!encoderHold){
             unsigned long pressDuration = millis() - lastButtonTime;
             if (pressDuration >= mediumPressTime) {
                 receiveEncoderHold();
@@ -124,29 +117,29 @@ void handleEncoderSwitch() {
             }
         }
         return;
-    }else{
-      // Button is up
-      encoderHold = false;
-        if (encoderPressed) {
-          //Serial.println("button up");
-            unsigned long pressDuration = millis() - lastButtonTime;
-            if (pressDuration >= longPressTime) {
-                encoderPressed = false;
-                receiveEncoderLongRelease();
-            } else if (pressDuration >= mediumPressTime) {
-                encoderPressed = false;
-                receiveEncoderMediumRelease();
-            } else if (pressDuration >= debounceDelay) {
-                encoderPressed = false;
-                receiveEncoderShortRelease();
-            } else {
-                // Too short — treat as bounce/noise
-                encoderPressed = false;
-            }
-        }
     }
-}
-int encoderMoved(){
-  return encoderStep;
-}
 
+    // Button is up
+    if (!encoderPressed) return;     // nothing was pressed
+
+    if (!encoderReleasing) {         // first moment it went up: start the release check
+        encoderReleasing = true;
+        releaseTime = millis();
+        return;
+    }
+    if (millis() - releaseTime < releaseDebounce) return; // not up for long enough yet - might be a bounce
+
+    // The button has stayed up: this is a real release. Time the press up to the FIRST up edge.
+    unsigned long pressDuration = releaseTime - lastButtonTime;
+    encoderPressed = false;
+    encoderReleasing = false;
+    encoderHold = false;
+    if (pressDuration >= longPressTime) {
+        receiveEncoderLongRelease();
+    } else if (pressDuration >= mediumPressTime) {
+        receiveEncoderMediumRelease();
+    } else if (pressDuration >= debounceDelay) {
+        receiveEncoderShortRelease();
+    }
+    // else: too short - treat as noise
+}

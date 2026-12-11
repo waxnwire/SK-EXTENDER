@@ -9,9 +9,10 @@
  * binary 11 is 220uF
  */
 void setupEnvelope() {
-  //Serial.println("envelope PORTG set");
   DDRG |= 0b00000111; // Set PG0, PG1, PG2 as outputs for Envelope control
-  PORTG &= ~0b00000111; // start LOW
+  // Start with the envelope DISABLED (PG0 high) and the smallest capacitor (00),
+  // so there is no moment at power-up where the envelope is switched on by accident.
+  PORTG = (PORTG & ~0b00000111) | 0b00000001;
 }
 void enableEnvelope(bool enable) {
   if (enable) {
@@ -19,25 +20,21 @@ void enableEnvelope(bool enable) {
   } else {
     PORTG |= 0b00000001; // Set PG0 high to disable envelope
   }
-  //Serial.print("Envelope Enable set to: ");
-  //Serial.println(enable);
 }
 int getEnvelope() {
-  // Read the current envelope setting from PG1 and PG2
-  int envelopeNumber = (PORTG >> 1) & 0b00000011; // Get bits PG1 and PG2
-  Serial.print("Current Envelope Number: ");
-  Serial.println(envelopeNumber);
-  return envelopeNumber;
+  // Same numbering as setEnvelope(): 0 = off, 1-4 = capacitor 1-4
+  if (PORTG & 0b00000001) return 0;       // inhibited
+  return ((PORTG >> 1) & 0b00000011) + 1; // PG1 and PG2
 }
 void setEnvelope(int envelopeNumber) {
-  // Set the envelope number using PG1 and PG2
-  if(envelopeNumber == 0){
+  // 0 = envelope off, 1-4 = capacitor choice (stored on PG1/PG2 as 0-3)
+  if(envelopeNumber <= 0){
     enableEnvelope(false); // Disable envelope
     return;
   }
-  enableEnvelope(true); // Enable envelope
-  envelopeNumber = envelopeNumber - 1; // Adjust for 0-based indexing `(and because 0 is no envelope/inhibt)
-  PORTG = (PORTG & ~0b00000110) | ((envelopeNumber & 0b00000011) << 1); // Set bits PG1 and PG2 based on envelopeNumber
-  //Serial.print("Envelope Number set to: ");
-  //Serial.println(PING, BIN);
+  if(envelopeNumber > 4) envelopeNumber = 4; // ignore out-of-range values instead of wrapping round
+  envelopeNumber = envelopeNumber - 1; // adjust for 0-based indexing (because 0 is "no envelope")
+  // set the capacitor bits FIRST, then switch the envelope on, so it never briefly uses the old capacitor
+  PORTG = (PORTG & ~0b00000110) | ((envelopeNumber & 0b00000011) << 1);
+  enableEnvelope(true);
 }

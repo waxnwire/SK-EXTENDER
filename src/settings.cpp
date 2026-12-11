@@ -4,84 +4,83 @@
  * The first 8 bytes of EEPROM are the 64 samples, each sample has a bit to indicate if it has been written to or not.
  * The next byte (byte 8) is for the settings:
  * 0 = Auto Power Off (0=off, 1=on)
- * 1 = RAM Written (0=not written, 1=written)
+ * 1 = (unused - RAM written is stored per sample in bytes 0-7)
  * 2 = Keyboard Through (0=off, 1=on)
  * 3 = Clock (0=internal, 1=external) -- NOTE it starts internal while turning on, then switches to stored value after
  * 4 = Write Protect (0=off, 1=on) -- NOTE WP is on for the first time you record a sample so you "wake up" the SK CPU to the fact that there is a sample then
- * BYTE 9 = MIDI IN Channel (0-15)
+ * BYTE 9  = MIDI IN Channel (0-15)
  * BYTE 10 = MIDI OUT Channel (0-15)
+ * BYTE 11 = "signature" byte (EEPROM_SIGNATURE) - says this EEPROM has been set up by this firmware
 */
+static const uint8_t EEPROM_SIGNATURE = 0xA5;
+static const int EEPROM_SIGNATURE_ADDR = 11;
+
 void setupEEPROM() {
-  // Initialize EEPROM settings here
+  /*
+   * A brand new ATmega128 has every EEPROM byte = 0xFF, which would be read as
+   * "all 64 samples written" and "every setting on". If bytes 0-10 are ALL 0xFF
+   * this is a fresh chip, so put sensible defaults in. If there is already data
+   * in there (an older version of this firmware) leave it alone and just add the
+   * signature byte so your existing "sample written" flags are kept.
+   */
+  if (EEPROM.read(EEPROM_SIGNATURE_ADDR) == EEPROM_SIGNATURE) return; // already set up
+
+  bool blank = true;
+  for (int i = 0; i < EEPROM_SIGNATURE_ADDR; i++) {
+    if (EEPROM.read(i) != 0xFF) { blank = false; break; }
+  }
+  if (blank) {
+    for (int i = 0; i < 8; i++) EEPROM.update(i, 0x00); // no samples written
+    EEPROM.update(8, 0x01);                             // auto power off on, everything else off
+    EEPROM.update(9, 0);                                // MIDI IN channel 1
+    EEPROM.update(10, 0);                               // MIDI OUT channel 1
+  }
+  EEPROM.update(EEPROM_SIGNATURE_ADDR, EEPROM_SIGNATURE);
 }
 
-void storeAutoPowerOff(bool value) {
-    // Store the Auto Power Off setting in EEPROM
-    // BIT 0 of byte 8 is for Auto Power Off
-    uint8_t byte = EEPROM.read(8);
-    byte = (byte & 0xFE) | (value & 0x01);
-    EEPROM.update(8, byte);
+// Change one bit of the settings byte (byte 8). EEPROM.update() only writes if the value
+// actually changed, which saves wear on the EEPROM.
+static void storeSettingBit(uint8_t bitIndex, bool value) {
+  uint8_t current = EEPROM.read(8);
+  if (value) current |= (1 << bitIndex);
+  else       current &= ~(1 << bitIndex);
+  EEPROM.update(8, current);
+}
+static bool getSettingBit(uint8_t bitIndex) {
+  return (EEPROM.read(8) >> bitIndex) & 0x01;
 }
 
-bool getAutoPowerOffSetting() {
-  return EEPROM.read(8) & 0x01;
-}
-void storeKeyboardThrough(bool value) {
-    // Store the Keyboard Through setting in EEPROM
-    // BIT 2 of byte 8 is for Keyboard Through
-    uint8_t byte = EEPROM.read(8);
-    byte = (byte & 0xFB) | ((value & 0x01) << 2);
-    EEPROM.update(8, byte);
-}
-bool getKeyboardThroughSetting() {
-  return (EEPROM.read(8) >> 2) & 0x01;
-}
-void storeClock(bool value) {
-    // Store the Clock setting in EEPROM
-    // BIT 3 of byte 8 is for Clock
-    uint8_t byte = EEPROM.read(8);
-    byte = (byte & 0xF7) | ((value & 0x01) << 3);
-    EEPROM.update(8, byte);
-}
-bool getClockSetting() {
-  return (EEPROM.read(8) >> 3) & 0x01;
-}
-void storeWriteProtect(bool value) {
-    // Store the Write Protect setting in EEPROM
-    // BIT 4 of byte 8 is for Write Protect
-    uint8_t byte = EEPROM.read(8);
-    byte = (byte & 0xEF) | ((value & 0x01) << 4);
-    EEPROM.update(8, byte);
-}
-bool getWriteProtectSetting() {
-  return (EEPROM.read(8) >> 4) & 0x01;
-}
+void storeAutoPowerOff(bool value)    { storeSettingBit(0, value); }
+bool getAutoPowerOffSetting()         { return getSettingBit(0); }
+void storeKeyboardThrough(bool value) { storeSettingBit(2, value); }
+bool getKeyboardThroughSetting()      { return getSettingBit(2); }
+void storeClock(bool value)           { storeSettingBit(3, value); }
+bool getClockSetting()                { return getSettingBit(3); }
+void storeWriteProtect(bool value)    { storeSettingBit(4, value); }
+bool getWriteProtectSetting()         { return getSettingBit(4); }
 
 void storeRAMWritten(int sample, bool written) {
-    // Store the RAM Written status for a specific sample in EEPROM
     // Each sample has a bit in the first 8 bytes of EEPROM
     if (sample < 0 || sample >= 64) return; // Ensure sample is within range
     uint8_t byteIndex = sample / 8;
     uint8_t bitIndex = sample % 8;
-    uint8_t byte = EEPROM.read(byteIndex);
+    uint8_t b = EEPROM.read(byteIndex);
     if (written) {
-        byte |= (1 << bitIndex); // Set the bit
+        b |= (1 << bitIndex); // Set the bit
     } else {
-        byte &= ~(1 << bitIndex); // Clear the bit
+        b &= ~(1 << bitIndex); // Clear the bit
     }
-    EEPROM.update(byteIndex, byte);
+    EEPROM.update(byteIndex, b);
 }
-bool getRAMWritten(int sample) {
+bool getRAMWrittenSetting(int sample) {
     // Retrieve the RAM Written status for a specific sample from EEPROM
     if (sample < 0 || sample >= 64) return false; // Ensure sample is within range
     uint8_t byteIndex = sample / 8;
     uint8_t bitIndex = sample % 8;
-    uint8_t byte = EEPROM.read(byteIndex);
-    return (byte & (1 << bitIndex)) != 0; // Return true if the bit is set
+    uint8_t b = EEPROM.read(byteIndex);
+    return (b & (1 << bitIndex)) != 0; // Return true if the bit is set
 }
 void storeMIDIInChannel(int channel) {
-    // Store the MIDI IN Channel in EEPROM
-    // BYTE 9 is for MIDI IN Channel
     if (channel < 0 || channel > 15) return; // Ensure channel is within range
     EEPROM.update(9, channel);
 }
@@ -89,8 +88,6 @@ int getMIDIInChannelSetting() {
     return EEPROM.read(9) & 0x0F; // Return the MIDI IN Channel (0-15)
 }
 void storeMIDIOutChannel(int channel) {
-    // Store the MIDI OUT Channel in EEPROM
-    // BYTE 10 is for MIDI OUT Channel
     if (channel < 0 || channel > 15) return; // Ensure channel is within range
     EEPROM.update(10, channel);
 }

@@ -2,8 +2,8 @@
  * ATMEGA128 V2.0
  * PORTS
  * PA0-7 = Data Lines (0-3 CC [read & write]/ 4-7 notes [read & write if keyboardDataLineActive is FALSE, read only if TRUE])
- * PB0 - RAM_Write Enables
- * PB1 = SCK
+ * PB0 = RAM write protect (high = protected)
+ * PB1 = unused
  * PB2-7 = RAM Address Lines (write only)
  * PC0-3 = Select Lines S8-11 (read only)
  * PC4-7 = Data Lines (TO CPU 4-7) OUT (write only if keyboardDataLineActive is TRUE)
@@ -17,16 +17,16 @@
  * PE3 = DIS_LOAD
  * PE4 = DIS_DIN
  * PE5 = Encoder SW
- * PE6 = Encoder_DT
- * PE7 = Encoder_CLK
+ * PE6 = Encoder_CLK
+ * PE7 = Encoder_DT
  * PF0-7 = Select Lines S0-7
  * PG0 = Envelope Inhibit
  * PG1 = Envelope A
  * PG2 = Envelope B
 */
-#include <SPI.h>
-#include <Wire.h>
 #include <Arduino.h>
+#include "config.h"
+#include "settings.h"
 #include "envelope.h"
 #include "octave.h"
 #include "segmentDisplay.h"
@@ -35,31 +35,16 @@
 #include "ram.h"
 #include "debug.h"
 
-void dataLineDuplication();
-void diagPorts();
 void updateDisplay();
-
-/* diagnostic*/
-// Track last-seen values for each port
-uint8_t lastA = 0xFF;
-uint8_t lastC = 0xFF;
-uint8_t lastF = 0xFF;
-bool firstRun = true;
-
-#define DISPLAY_NO_UPDATE   0
-#define DISPLAY_UPDATE      1
-#define DISPLAY_FLASH       2
-#define DISPLAY_BLANK       3
-#define DISPLAY_FLASH_WAIT  4
-#define DISPLAY_BLANK_WAIT  5
 
 // === Arduino Setup ===
 void setup() {
   setCasioModel(5); // Set the Casio model (1=SK1, 5=SK5, 8=SK8)
   Serial.begin(115200);
-  SPI.begin();
-  setDefaultClock(true); //set to default clock while turning on.
-  delay(100); // Wait for serial to initialize
+  setupEEPROM();         // gives a brand new chip sensible defaults (must happen before setupRAM)
+  setupOctave();         // make the octave pins outputs FIRST...
+  setOctaveBypass(true); // ...then set the octave circuit to "original octave" while turning on.
+  delay(100); // let the power settle
   setupPorts();
   delay(100); // Wait for ports to stabilize
   setupRAM();
@@ -72,16 +57,15 @@ void setup() {
   setupEnvelope();
   enableEnvelope(false); //default envelope 0
 
-  setAutoPowerOff(1); //default to no auto power off
+  setAutoPowerOff(1); //1 = keep the Casio awake (stops its auto power off)
   initDisplay();
   printMenu();
   printValue();
   initButtons();
   
-  setWriteProtect(false); //enable RAM writing at start
-  setupOctave();
+  setWriteProtect(false); //allow RAM writing at start
 
-  setDefaultClock(false); // set to LTC clock now
+  setOctaveBypass(false); // use the chosen octave now
   setOctaveDisplay(2); //set default octave for octave control lines  
   delay(1000);
 }
@@ -131,60 +115,5 @@ void updateDisplay() {
       flashValue();
       setValueChanged(DISPLAY_BLANK_WAIT);
       break;
-  }
-}
-/* TEMP CODE*/
-void dataLineDuplication(){
-  // Step 1: Read bits PA4..PA7
-  //Serial.print("PORTA: "); Serial.println(PINA,BIN);
-  uint8_t pa_bits = PINA & (0b1111 << 4); // Mask out everything except bits 4-7
-  /* !!!!IN THIS VERSION NO BIT SHIFTING NEEDED!!!!*/
-
-  // Step 2: Clear PC4..PC7 before writing
-  PORTC &= ~(0b1111 << 4);
-
-  // Step 4: Write the shifted bits to PC4..PC7
-  PORTC |= pa_bits;
-  //Serial.print("PA bits: "); Serial.println(pa_bits,BIN);
-}
-
-void diagPorts() {
-  uint8_t a = PINA;
-  uint8_t c = PINC;
-  uint8_t f = PINF;
-
-  // On first run, print full state
-  if (firstRun) {
-    Serial.print("INIT A="); Serial.print(a, BIN);
-    Serial.print(" C="); Serial.print(c, BIN);
-    Serial.print(" F="); Serial.println(f, BIN);
-    firstRun = false;
-  }
-
-  // Check PORTA changes
-  if (a != lastA) {
-    Serial.print("PORTA change: ");
-    Serial.print(lastA, BIN);
-    Serial.print(" -> ");
-    Serial.println(a, BIN);
-    lastA = a;
-  }
-
-  // Check PORTC changes
-  if (c != lastC) {
-    Serial.print("PORTC change: ");
-    Serial.print(lastC, BIN);
-    Serial.print(" -> ");
-    Serial.println(c, BIN);
-    lastC = c;
-  }
-
-  // Check PORTF changes
-  if (f != lastF) {
-    Serial.print("PORTF change: ");
-    Serial.print(lastF, BIN);
-    Serial.print(" -> ");
-    Serial.println(f, BIN);
-    lastF = f;
   }
 }

@@ -9,7 +9,6 @@
 
 void initButtons();
 void handleEncoder();
-int encoderMoved();
 void handleEncoderSwitch();
 
-#endif
+#endif

@@ -10,41 +10,37 @@
 * 3 = octave (110)
 * 4 = -1 octave (001)
 * 5 = -2 octave (101)
+*
+* setOctave(0-5) picks entry (5 - octave) from this list, then the three bits are
+* reversed to match how they are wired to PD5-PD7.
 */
-uint8_t reverse3bits(uint8_t v);
-int currentOctave = 3;
+static int currentOctave = 3;
+
+static uint8_t reverse3bits(uint8_t v) {
+  return ((v & 0b001) << 2) |
+         ((v & 0b010) << 0) |
+         ((v & 0b100) >> 2);
+}
+
 void setupOctave() {
   // Initialize octave-related settings here
   DDRD |= 0b11100000; // Set PD5, PD6, PD7 as outputs for Octave control
 }
-void setDefaultClock(bool clock) {
-  // Set the default clock for the octave control lines
-  if(!clock)
+void setOctaveBypass(bool bypass) {
+  if(!bypass)
     setOctave(currentOctave);
   else
-   PORTD &= ~0b11100000; // Clear PD5, PD6, PD7 to set default octave (000)
+    PORTD &= ~0b11100000; // Clear PD5, PD6, PD7 to set default octave (000)
 }
 void setOctave(int octave){
   // Set the octave number using PD5, PD6, PD7
-  //Serial.print("Octave set to: ");
+  if (octave < 0) octave = 0;   // keep it inside the 6 valid entries
+  if (octave > 5) octave = 5;
   currentOctave = octave;
-  //Serial.println(octave);
-  octave = (abs)(octave-5); //invert the octave so that 0=octave 4, 1=octave 3, 2=octave 2, 3=octave 1, 4=octave 0, 5=octave -1, 6=octave -2, 7=octave -3
-  //Serial.print("Inverted Octave: ");
-  //Serial.println(octave);
-  // rearrange bits to PD5-7 (bit 5=7, bit6=6, bit7=5)
-
-  uint8_t v = reverse3bits(octave);
-  v = v << 5;
-  //Serial.print("Inverted Binary Octave: ");
-  //Serial.println(v,BIN);
+  uint8_t index = 5 - octave;   // invert so 5 = original octave (000), 0 = -2 octave (101)
+  uint8_t v = reverse3bits(index) << 5; // rearrange bits to PD5-7
   PORTD = (PORTD & ~0b11100000) | v;
-  //Serial.print("PORTD: ");
-  //Serial.println(PORTD,BIN);
 }
-
-uint8_t reverse3bits(uint8_t v) {
-  return ((v & 0b001) << 2) |
-         ((v & 0b010) << 0) |
-         ((v & 0b100) >> 2);
+int getOctave() {
+  return currentOctave;
 }

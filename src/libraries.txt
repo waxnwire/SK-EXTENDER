@@ -1,4 +1,4 @@
 # Wokwi Library List
 # See https://docs.wokwi.com/guides/libraries
-
-U8g2
+# (U8g2 was listed here but is not used by this project, so it has been removed.
+#  Everything this project needs is built in to the Arduino / MegaCore package.)

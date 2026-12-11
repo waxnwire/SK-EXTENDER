@@ -1,38 +1,35 @@
 #include "ram.h"
 #include "midiControl.h"
 #include "settings.h"
+#include "config.h"
 /*
- * PB0 - RAM_Write Enables
+ * PB0 - RAM write protect (PB0 high = write protected, PB0 low = writing allowed)
  * PB2-7 = RAM Address Lines for CASIO SK1
  * PB4-7 = RAM Address Lines for CASIO SK5 & SK8
 */
 
-bool ramWritten[64] = {false}; // Track which RAM addresses have been written to. For SK1, this is 64 samples. 
+bool ramWritten[64] = {false}; // Track which RAM addresses have been written to. For SK1, this is 64 samples.
 
-bool sampleIsActive[4] = {false}; // For SK5 & SK8, track which of the 4 sample pads are active. 
-// A pad is only active once a sample is written (even if WRITE PROTECT)
-
-uint8_t currentRAMAddress = 0; // value from 0-63 for SK1, 0-15 for SK5 & SK8
+uint8_t currentRAMAddress = 0; // value from 0-63 (the full sample number, bank included)
 bool bankMode = false; // false = bank 0, true = bank 1 --> SK5&8 probably make sense with banks
 int bank = 1; // current bank for SK5 & SK8 (1-4)
-// For SK5 & SK8, this is currentRAMAddress x Bank to make 64 values
 
 void setBank(int b) {
   if(b<1 || b>4){
-    Serial.println("Error: Bank out of range (1-4)");
+    DBG_PRINTLN(F("Error: Bank out of range (1-4)"));
     return;
   }
   bank = b;
-  Serial.print("Bank set to: ");
-  Serial.println(bank);
+  DBG_PRINT(F("Bank set to: "));
+  DBG_PRINTLN(bank);
 }
 int getBank() {
   return bank;
 }
 void setBankMode(bool mode) {
   bankMode = mode;
-  Serial.print("Bank mode set to: ");
-  Serial.println(bankMode);
+  DBG_PRINT(F("Bank mode set to: "));
+  DBG_PRINTLN(bankMode);
 }
 bool getBankMode() {
   return bankMode;
@@ -40,57 +37,45 @@ bool getBankMode() {
 
 void setupRAM() {
   // Initialize RAM-related settings here
-  DDRB |= 0b00000001; // Set PB0 as output for RAM_Write Enable
+  DDRB |= 0b00000001; // Set PB0 as output for RAM write protect
   // Set PB2-7 as outputs for RAM Address Lines
   DDRB |= 0b11111100; // Set PB2-PB7 as outputs
   /*
-   * Load the RAM written status from EEPROM or initialize it to false for all addresses
+   * Load the RAM written status from EEPROM
   */
   for (int i = 0; i < 64; i++) {
-    ramWritten[i] = getRAMWritten(i); // Load from EEPROM or set to false
+    ramWritten[i] = getRAMWrittenSetting(i);
   }
 }
 void setRAMWritten(bool written) {
-  Serial.print("writing to RAM address: ");
-  Serial.println(currentRAMAddress);
-  Serial.print("writing bank: ");
-  Serial.println(bank);
-  ramWritten[currentRAMAddress*bank] = written;
-  storeRAMWritten(currentRAMAddress*bank, written); // Store the status in EEPROM
+  // currentRAMAddress is already the full 0-63 sample number (bank included)
+  if (currentRAMAddress >= 64) return;
+  DBG_PRINT(F("writing to RAM address: "));
+  DBG_PRINTLN(currentRAMAddress);
+  ramWritten[currentRAMAddress] = written;
+  storeRAMWritten(currentRAMAddress, written); // Store the status in EEPROM
 }
 bool getRAMWritten(){
-  return ramWritten[currentRAMAddress];
+  return currentRAMAddress < 64 && ramWritten[currentRAMAddress];
 }
 int isRAMWritten() {
   // if the current RAM being displayed has content written on it send back BIT 7 HIGH
-  Serial.print("is sample:"); Serial.print(currentRAMAddress); Serial.println(" written?");
-  Serial.println(ramWritten[currentRAMAddress]);
-  if(ramWritten[currentRAMAddress])
-    return 0b10000000;
-  else
-   return 0b00000000;
+  return getRAMWritten() ? 0b10000000 : 0b00000000;
 }
 int isRAMWritten(int v) {
-  // if the current RAM being displayed has content written on it send back BIT 7 HIGH
-
-  v=v-1; //convert to 0-63
-  //Serial.print("is sample:"); Serial.print(v); Serial.println(" written?");
-  if(ramWritten[v])
-    return 0b10000000;
-  else
-   return 0b00000000;
+  // if the sample being displayed has content written on it send back BIT 7 HIGH
+  v = v - 1; // convert the 1-64 sample number to 0-63
+  if (v < 0 || v >= 64) return 0;
+  return ramWritten[v] ? 0b10000000 : 0b00000000;
 }
-void clearRAM() {
-  // Clear the RAM by writing zeros to all addresses
-  PORTB = (PORTB & 0b00000011); // Clear address lines PB2-PB7
+void resetRAMAddress() {
+  PORTB = (PORTB & 0b00000011); // Clear address lines PB2-PB7 (leave PB0 and PB1 alone)
 }
 void setRAMAddress(int address) {
-  Serial.print("setRAMAddress in ram.cpp called with address: ");
-  Serial.println(address);
+  DBG_PRINT(F("setRAMAddress called with address: "));
+  DBG_PRINTLN(address);
   // Set the RAM address lines (PB2-PB7)
   currentRAMAddress = address; // Store the current RAM address
-  int remainder;
-  int whole;
   if(getCasioModel()==5 || getCasioModel()==8){
     if(bankMode){
       /*
@@ -101,39 +86,33 @@ void setRAMAddress(int address) {
        * Bank 3: Samples 32-47 (Address 32-47)
        * Bank 4: Samples 48-63 (Address 48-63)
        * Display only shows the numbers 1-16
-       * you don't know which bank you are in OR it could flash between bank and sample?
       */
-      //convert 0-63 to 0-15 for the display
-      remainder = address % 16;
-      whole = (int)(address / 16);
-      address = remainder; // this is the address to display
-      address = address << 2; //shift left 2 spots for SK5 & 8
+      address = address % 16;  // 0-15 within the bank
+      address = address << 2;  // shift left 2 spots for SK5 & 8
     }else{
       //For SK5 & 8 you have to use the 4 built in sample buttons
-      remainder = address % 4;
-      whole = address / 4;
-      address = whole;
-      address = address << 2; //shift left 2 spots for SK5 & 8
+      int remainder = address % 4;
+      address = (address / 4) << 2; // shift left 2 spots for SK5 & 8
       setInternalSample(remainder);
     }
   }
   PORTB = (PORTB & 0b00000011) | ((address & 0b00111111) << 2);
-  Serial.print("RAM Address set to: ");
-  Serial.println(PORTB,BIN);
+  DBG_PRINT(F("RAM Address set to: "));
+  DBG_PRINTLN(PORTB, BIN);
 }
 int getRAMAddress() {
   // Get the current RAM address from PB2-PB7
   return (PORTB >> 2) & 0b00111111;
 }
-void setWriteProtect(bool writeEnable) {
-  if (writeEnable) {
-    PORTB |= 0b00000001; // Set PB0 high to enable write
+void setWriteProtect(bool protect) {
+  if (protect) {
+    PORTB |= 0b00000001; // Set PB0 high = write protected
   } else {
-    PORTB &= ~0b00000001; // Set PB0 low to disable write
+    PORTB &= ~0b00000001; // Set PB0 low = writing allowed
   }
-  Serial.print("RAM Write Enable set to: ");
-  Serial.println(writeEnable);
+  DBG_PRINT(F("RAM write protect set to: "));
+  DBG_PRINTLN(protect);
 }
 bool getWriteProtect() {
-  return (PORTB & 0b00000001) != 0; // Return true if PB0 is high
+  return (PORTB & 0b00000001) != 0; // Return true if PB0 is high (write protected)
 }

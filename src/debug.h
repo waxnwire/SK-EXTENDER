@@ -10,7 +10,7 @@ bool printSelectAndDataLines();
 
 void setPrintButtonPress(bool value);
 void setPrintNotes(bool value);
-void setPrintMIDIIn(bool value);
+void setPrintMIDIin(bool value);
 void setPrintMIDIout(bool value);
 void setPrintSelectLines(bool value);
 void setPrintSelectAndDataLines(bool value);
