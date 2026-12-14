@@ -10,21 +10,21 @@ At the moment this is a 100% DIY project, but if there is enough interest I'll m
 
 ## Features
 
-### RAM Expansion:
-64 Samples - an increase from 1 (on the SK1) or 4 (SK5/8)
-Sample Retention (turn off the Casio, remove the batteries/power supply and the samples stay
+### RAM Expansion + Sample Retention:
+64 Samples - an increase from 1 (on the SK1) or 4 (SK5/8) to 64! On the 5 and 8 think of it like 4 banks of 16 samples
+Sample Retention (turn off the Casio, remove the batteries/power supply and the samples stay)
 
 ### CLOCK Mod:
 +/- 1 or 2 octaves from the standard pitch
-CV input - add an LFO or Step Sequencer to create musical vibrato, detuning or weirness
+CV input - add an LFO or Step Sequencer to create musical vibrato, detuning or weirdness
 
 ### MIDI IO:
 Full MIDI input and output over the keyboard, mods and program buttons
 Ability to simultaneously send and receive MIDI
-Ability to insert an arpegiator (or whatever) between the keyboard and the sound chip!
+Ability to **insert** an arpegiator (or whatever) between the keyboard and the sound chip!
 
 ### Envelope Mod:
-4 levels of envelope stretching - perfect for shaping timbres or creating ambient pads
+4 levels of envelope stretching - perfect for shaping timbres and creating ambient pads
 
 ### Circuit Bending dupont style patch bay:
 Access to all the bend points in a simple, compact spot
