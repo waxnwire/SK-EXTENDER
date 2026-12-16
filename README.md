@@ -17,8 +17,9 @@ Sample Retention (turn off the Casio, remove the batteries/power supply and the 
 ### CLOCK Mod:
 +/- 1 or 2 octaves from the standard pitch
 CV input - add an LFO or Step Sequencer to create musical vibrato, detuning or weirdness
++2 octaves can cause issues as the casios CPU struggles at that speed
 
-### MIDI IO:
+### MIDI IOI (in/out/insert):
 Full MIDI input and output over the keyboard, mods and program buttons
 Ability to simultaneously send and receive MIDI
 Ability to **insert** an arpegiator (or whatever) between the keyboard and the sound chip!
